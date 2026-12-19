@@ -100,7 +100,14 @@ window.deleteSession=id=>{if(confirm('Apagar esta sessão?')){sessions=sessions.
 $('studentList').addEventListener('click',e=>{const b=e.target.closest('[data-delete-student]');if(b)window.deleteStudent(b.dataset.deleteStudent)});
 $('sessionList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.deleteSession)window.deleteSession(b.dataset.deleteSession);if(b.dataset.sendDuo)window.sendDuo(b.dataset.sendDuo);if(b.dataset.editSession)editSession(b.dataset.editSession)});
 
-window.sendDuo=async id=>{const s=sessions.find(x=>x.id===id);if(!s||!s.two)return;const message='Olá '+nameOf(s.one)+' e '+nameOf(s.two)+'! 👋\\n\\nAqui fica o vosso horário de treino:\\n📅 '+s.date+' — '+s.time+' ('+s.duration+')\\n📍 '+s.location+'\\n\\nQualquer alteração, avisem-me por favor. Bons treinos! 💪\\nJ.R. Trainer';try{await navigator.clipboard.writeText(message)}catch(e){prompt('Copia esta mensagem para enviar no grupo:',message)}if(s.groupLink){window.open(s.groupLink,'_blank');alert('Mensagem copiada. O grupo abriu; cola o texto no chat e envia.')}else{alert('Mensagem copiada. Ainda não foi guardado um link de grupo para esta sessão.');}}
+window.sendDuo=async id=>{const s=sessions.find(x=>x.id===id);if(!s||!s.two)return;const message='Olá '+nameOf(s.one)+' e '+nameOf(s.two)+'! 👋\
+\
+Aqui fica o vosso horário de treino:\
+📅 '+s.date+' — '+s.time+' ('+s.duration+')\
+📍 '+s.location+'\
+\
+Qualquer alteração, avisem-me por favor. Bons treinos! 💪\
+J.R. Trainer';try{await navigator.clipboard.writeText(message)}catch(e){prompt('Copia esta mensagem para enviar no grupo:',message)}if(s.groupLink){window.open(s.groupLink,'_blank');alert('Mensagem copiada. O grupo abriu; cola o texto no chat e envia.')}else{alert('Mensagem copiada. Ainda não foi guardado um link de grupo para esta sessão.');}}
 function weekBounds(dateStr){
  const d=new Date(dateStr+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);
  const start=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -109,11 +116,13 @@ function weekBounds(dateStr){
 }
 function weekLabel(start,end){return start.split('-').reverse().join('/')+' a '+end.split('-').reverse().join('/')}
 function sessionsForWeek(start,end){return [...sessions].filter(s=>s.date>=start&&s.date<=end).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
-function formatSession(s){return `📅 ${s.date.split('-').reverse().join('/')} — ${s.time} (${s.duration})\n📍 ${s.location}`}
+function formatSession(s){return `📅 ${s.date.split('-').reverse().join('/')} — ${s.time} (${s.duration})
+📍 ${s.location}`}
 function studentMessage(student,items,start,end){
  const weekdays=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
  const ordered=[...items].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
- const schedule=ordered.map(s=>{const d=new Date(s.date+'T12:00:00');return '• '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' — '+weekdays[d.getDay()]+' — '+s.time}).join('\n');
+ const schedule=ordered.map(s=>{const d=new Date(s.date+'T12:00:00');return '• '+String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' — '+weekdays[d.getDay()]+' — '+s.time}).join('
+');
  return `Olá ${student.name}! 👋
 Segue a proposta de horários para os nossos treinos da próxima semana:
 
@@ -171,7 +180,10 @@ $('markingResults').addEventListener('click',e=>{
  if(b.dataset.sendDuo)window.sendWeeklyDuo(b.dataset.sendDuo);
 });
 $('studentForm').addEventListener('submit',e=>{e.preventDefault();students.push({id:crypto.randomUUID(),name:$('studentName').value.trim(),phone:$('studentPhone').value.trim(),email:$('studentEmail').value.trim()});e.target.reset();save()});
-function editSession(id){const s=sessions.find(x=>x.id===id);if(!s)return;editingSessionId=id;$('client1').value=s.one;$('client2').value=s.two||'';$('sessionDate').value=s.date;$('sessionTime').value=s.time;$('duration').value=s.duration;$('location').value=s.location;$('groupLink').value=s.groupLink||'';$('sessionSubmit').textContent='Guardar alterações';$('cancelEdit').style.display='block';$('sessionForm').scrollIntoView({behavior:'smooth',block:'start'});}\nfunction cancelEdit(){editingSessionId=null;$('sessionForm').reset();$('sessionSubmit').textContent='＋ Marcar sessão';$('cancelEdit').style.display='none';}\n$('cancelEdit').addEventListener('click',cancelEdit);\n$('sessionForm').addEventListener('submit',e=>{e.preventDefault();if($('client1').value===$('client2').value&&$('client2').value){alert('Escolhe dois alunos diferentes para uma sessão Duo.');return}const item={id:editingSessionId||crypto.randomUUID(),one:$('client1').value,two:$('client2').value||null,date:$('sessionDate').value,time:$('sessionTime').value,duration:$('duration').value,location:$('location').value,groupLink:$('groupLink').value.trim()};if(editingSessionId){sessions=sessions.map(s=>s.id===editingSessionId?item:s);cancelEdit()}else{sessions.push(item);e.target.reset()}save()});
+function editSession(id){const s=sessions.find(x=>x.id===id);if(!s)return;editingSessionId=id;$('client1').value=s.one;$('client2').value=s.two||'';$('sessionDate').value=s.date;$('sessionTime').value=s.time;$('duration').value=s.duration;$('location').value=s.location;$('groupLink').value=s.groupLink||'';$('sessionSubmit').textContent='Guardar alterações';$('cancelEdit').style.display='block';$('sessionForm').scrollIntoView({behavior:'smooth',block:'start'});}
+function cancelEdit(){editingSessionId=null;$('sessionForm').reset();$('sessionSubmit').textContent='＋ Marcar sessão';$('cancelEdit').style.display='none';}
+$('cancelEdit').addEventListener('click',cancelEdit);
+$('sessionForm').addEventListener('submit',e=>{e.preventDefault();if($('client1').value===$('client2').value&&$('client2').value){alert('Escolhe dois alunos diferentes para uma sessão Duo.');return}const item={id:editingSessionId||crypto.randomUUID(),one:$('client1').value,two:$('client2').value||null,date:$('sessionDate').value,time:$('sessionTime').value,duration:$('duration').value,location:$('location').value,groupLink:$('groupLink').value.trim()};if(editingSessionId){sessions=sessions.map(s=>s.id===editingSessionId?item:s);cancelEdit()}else{sessions.push(item);e.target.reset()}save()});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('error').style.display='none';$('submit').disabled=true;$('submit').textContent='A autenticar…';$('status').textContent='A contactar o servidor…';try{if(!client)throw new Error('A autenticação não foi inicializada. Atualiza a página e tenta novamente.');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(!data.session)throw new Error('O servidor não devolveu uma sessão.');showApp()}catch(err){$('error').textContent=err.message||'Falha de autenticação.';$('error').style.display='block';$('status').textContent='Login não concluído'}finally{$('submit').disabled=false;$('submit').textContent='Entrar'}});
 $('logout').addEventListener('click',async()=>{await client.auth.signOut();$('app').style.display='none';$('login').style.display='block'});
