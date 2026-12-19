@@ -90,48 +90,65 @@ window.deleteStudent=id=>{if(confirm('Apagar este aluno?')){students=students.fi
 window.deleteSession=id=>{if(confirm('Apagar esta sessão?')){sessions=sessions.filter(s=>s.id!==id);save()}}
 window.sendDuo=async id=>{const s=sessions.find(x=>x.id===id);if(!s||!s.two)return;const message='Olá '+nameOf(s.one)+' e '+nameOf(s.two)+'! 👋\\n\\nAqui fica o vosso horário de treino:\\n📅 '+s.date+' — '+s.time+' ('+s.duration+')\\n📍 '+s.location+'\\n\\nQualquer alteração, avisem-me por favor. Bons treinos! 💪\\nJ.R. Trainer';try{await navigator.clipboard.writeText(message)}catch(e){prompt('Copia esta mensagem para enviar no grupo:',message)}if(s.groupLink){window.open(s.groupLink,'_blank');alert('Mensagem copiada. O grupo abriu; cola o texto no chat e envia.')}else{alert('Mensagem copiada. Ainda não foi guardado um link de grupo para esta sessão.');}}
 function weekBounds(dateStr){
-const d=new Date(dateStr+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);const start=d.toISOString().slice(0,10);d.setDate(d.getDate()+6);return {start,end:d.toISOString().slice(0,10)};
+ const d=new Date(dateStr+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);
+ const start=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ d.setDate(d.getDate()+6);const end=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ return {start,end};
 }
 function weekLabel(start,end){return start.split('-').reverse().join('/')+' a '+end.split('-').reverse().join('/')}
 function sessionsForWeek(start,end){return [...sessions].filter(s=>s.date>=start&&s.date<=end).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
-function formatSession(s){return '📅 '+s.date.split('-').reverse().join('/')+' — '+s.time+' ('+s.duration+')\n📍 '+s.location}
+function formatSession(s){return `📅 ${s.date.split('-').reverse().join('/')} — ${s.time} (${s.duration})\n📍 ${s.location}`}
 function studentMessage(student,items,start,end){
-return 'Olá '+student.name+'! 👋\n\nSegue a proposta de horários para os nossos treinos da semana de '+weekLabel(start,end)+':\n\n'+items.map(formatSession).join('\n\n')+'\n\nConfirma-me, por favor, se estes horários são compatíveis contigo.\nObrigado! 💪\nJ.R. Trainer';
+ return `Olá ${student.name}! 👋
+
+Segue a proposta de horários para os nossos treinos da semana de ${weekLabel(start,end)}:
+
+${items.map(formatSession).join('\n\n')}
+
+Confirma-me, por favor, se estes horários são compatíveis contigo.
+Obrigado! 💪
+J.R. Trainer`;
 }
 function renderMarkings(){
-const input=$('markWeek');if(!input.value){$('markingResults').innerHTML='<div class="empty">Escolhe uma data dessa semana para consultar as marcações.</div>';return}
-const {start,end}=weekBounds(input.value),items=sessionsForWeek(start,end);
-if(!items.length){$('markingResults').innerHTML='<div class="empty">Não existem sessões marcadas para a semana de '+weekLabel(start,end)+'.</div>';return}
-const seen=new Set();let html='<h2>Propostas · '+weekLabel(start,end)+'</h2>';
-students.forEach(st=>{
-const own=items.filter(s=>s.one===st.id&&!s.two);
-if(own.length&&!seen.has(st.id)){seen.add(st.id);html+='<div class="rowitem"><div><strong>'+escapeHTML(st.name)+'</strong><small>'+own.length+' sessão(ões) · mensagem individual</small></div><button type="button" data-send-student="'+st.id+'" data-start="'+start+'" data-end="'+end+'">WhatsApp</button></div>'}
-});
-const duos=items.filter(s=>s.two);
-duos.forEach(s=>{html+='<div class="rowitem"><div><strong>'+escapeHTML(nameOf(s.one)+' + '+nameOf(s.two))+'</strong><small>'+escapeHTML(s.date)+' · '+escapeHTML(s.time)+' · PT Duo</small></div><button type="button" data-send-duo="'+s.id+'">WhatsApp grupo</button></div>'});
-$('markingResults').innerHTML=html;
+ const input=$('markWeek');if(!input.value){$('markingResults').innerHTML='<div class="empty">Escolhe uma data dessa semana para consultar as marcações.</div>';return}
+ const {start,end}=weekBounds(input.value),items=sessionsForWeek(start,end);
+ if(!items.length){$('markingResults').innerHTML='<div class="empty">Não existem sessões marcadas para a semana de '+weekLabel(start,end)+'.</div>';return}
+ let html='<h2>Propostas · '+weekLabel(start,end)+'</h2>';
+ students.forEach(st=>{
+  const own=items.filter(s=>s.one===st.id&&!s.two);
+  if(own.length)html+='<div class="rowitem"><div><strong>'+escapeHTML(st.name)+'</strong><small>'+own.length+' sessão(ões) · mensagem individual</small></div><button type="button" data-send-student="'+st.id+'">WhatsApp</button></div>';
+ });
+ items.filter(s=>s.two).forEach(s=>{html+='<div class="rowitem"><div><strong>'+escapeHTML(nameOf(s.one)+' + '+nameOf(s.two))+'</strong><small>'+escapeHTML(s.date)+' · '+escapeHTML(s.time)+' · PT Duo</small></div><button type="button" data-send-duo="'+s.id+'">WhatsApp grupo</button></div>'});
+ $('markingResults').innerHTML=html;
 }
 window.sendWeeklyStudent=id=>{
-const input=$('markWeek'),{start,end}=weekBounds(input.value),st=students.find(x=>x.id===id);if(!st)return;
-const own=sessionsForWeek(start,end).filter(s=>s.one===id||s.two===id);
-const message=studentMessage(st,own,start,end);
-if(!st.phone){alert('Este aluno não tem número de telefone guardado.');return}
-window.open('https://wa.me/'+st.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(message),'_blank');
+ const input=$('markWeek'),{start,end}=weekBounds(input.value),st=students.find(x=>x.id===id);if(!st)return;
+ const own=sessionsForWeek(start,end).filter(s=>s.one===id&&!s.two);
+ const message=studentMessage(st,own,start,end);
+ if(!st.phone){alert('Este aluno não tem número de telefone guardado.');return}
+ window.open('https://wa.me/'+st.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(message),'_blank');
 };
 window.sendWeeklyDuo=async id=>{
-const s=sessions.find(x=>x.id===id);if(!s||!s.two)return;
-const message='Olá '+nameOf(s.one)+' e '+nameOf(s.two)+'! 👋\n\nSegue a proposta do vosso treino para a semana selecionada:\n\n'+formatSession(s)+'\n\nConfirmem-me, por favor, se este horário é compatível.\nObrigado! 💪\nJ.R. Trainer';
-try{navigator.clipboard.writeText(message)}catch(e){}
-if(s.groupLink)window.open(s.groupLink,'_blank');else alert('Texto preparado/copiar. Ainda não existe link de grupo WhatsApp guardado nesta sessão.');
-alert('Mensagem do PT Duo preparada. Cola-a no grupo WhatsApp e confirma o envio.');
+ const s=sessions.find(x=>x.id===id);if(!s||!s.two)return;
+ const message=`Olá ${nameOf(s.one)} e ${nameOf(s.two)}! 👋
+
+Segue a proposta do vosso treino:
+
+${formatSession(s)}
+
+Confirmem-me, por favor, se este horário é compatível.
+Obrigado! 💪
+J.R. Trainer`;
+ try{await navigator.clipboard.writeText(message)}catch(e){prompt('Copia esta mensagem para enviar no grupo:',message)}
+ if(s.groupLink)window.open(s.groupLink,'_blank');
+ alert(s.groupLink?'Mensagem copiada. O grupo abriu; cola o texto no chat e confirma o envio.':'Mensagem copiada. Ainda não existe link de grupo WhatsApp guardado nesta sessão.');
 };
 $('loadMarkings').addEventListener('click',renderMarkings);
 $('markingResults').addEventListener('click',e=>{
-const b=e.target.closest('button');if(!b)return;
-if(b.dataset.sendStudent)window.sendWeeklyStudent(b.dataset.sendStudent);
-if(b.dataset.sendDuo)window.sendWeeklyDuo(b.dataset.sendDuo);
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sendStudent)window.sendWeeklyStudent(b.dataset.sendStudent);
+ if(b.dataset.sendDuo)window.sendWeeklyDuo(b.dataset.sendDuo);
 });
-
 $('studentForm').addEventListener('submit',e=>{e.preventDefault();students.push({id:crypto.randomUUID(),name:$('studentName').value.trim(),phone:$('studentPhone').value.trim(),email:$('studentEmail').value.trim()});e.target.reset();save()});
 $('sessionForm').addEventListener('submit',e=>{e.preventDefault();if($('client1').value===$('client2').value&&$('client2').value){alert('Escolhe dois alunos diferentes para uma sessão Duo.');return}sessions.push({id:crypto.randomUUID(),one:$('client1').value,two:$('client2').value||null,date:$('sessionDate').value,time:$('sessionTime').value,duration:$('duration').value,location:$('location').value,groupLink:$('groupLink').value.trim()});e.target.reset();save()});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
