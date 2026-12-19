@@ -100,14 +100,14 @@ window.deleteSession=id=>{if(confirm('Apagar esta sessão?')){sessions=sessions.
 $('studentList').addEventListener('click',e=>{const b=e.target.closest('[data-delete-student]');if(b)window.deleteStudent(b.dataset.deleteStudent)});
 $('sessionList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.deleteSession)window.deleteSession(b.dataset.deleteSession);if(b.dataset.sendDuo)window.sendDuo(b.dataset.sendDuo);if(b.dataset.editSession)editSession(b.dataset.editSession)});
 
-window.sendDuo=async id=>{const s=sessions.find(x=>x.id===id);if(!s||!s.two)return;const message='Olá '+nameOf(s.one)+' e '+nameOf(s.two)+'! 👋\
-\
-Aqui fica o vosso horário de treino:\
-📅 '+s.date+' — '+s.time+' ('+s.duration+')\
-📍 '+s.location+'\
-\
-Qualquer alteração, avisem-me por favor. Bons treinos! 💪\
-J.R. Trainer';try{await navigator.clipboard.writeText(message)}catch(e){prompt('Copia esta mensagem para enviar no grupo:',message)}if(s.groupLink){window.open(s.groupLink,'_blank');alert('Mensagem copiada. O grupo abriu; cola o texto no chat e envia.')}else{alert('Mensagem copiada. Ainda não foi guardado um link de grupo para esta sessão.');}}
+window.sendDuo=async id=>{const s=sessions.find(x=>x.id===id);if(!s||!s.two)return;const message=`Olá ${nameOf(s.one)} e ${nameOf(s.two)}! 👋
+
+Aqui fica o vosso horário de treino:
+📅 ${s.date} — ${s.time} (${s.duration})
+📍 ${s.location}
+
+Qualquer alteração, avisem-me por favor. Bons treinos! 💪
+J.R. Trainer`;try{await navigator.clipboard.writeText(message)}catch(e){prompt('Copia esta mensagem para enviar no grupo:',message)}if(s.groupLink){window.open(s.groupLink,'_blank');alert('Mensagem copiada. O grupo abriu; cola o texto no chat e envia.')}else{alert('Mensagem copiada. Ainda não foi guardado um link de grupo para esta sessão.');}}
 function weekBounds(dateStr){
  const d=new Date(dateStr+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);
  const start=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
