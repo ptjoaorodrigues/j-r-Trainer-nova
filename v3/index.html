@@ -110,15 +110,20 @@ function weekLabel(start,end){return start.split('-').reverse().join('/')+' a '+
 function sessionsForWeek(start,end){return [...sessions].filter(s=>s.date>=start&&s.date<=end).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
 function formatSession(s){return `📅 ${s.date.split('-').reverse().join('/')} — ${s.time} (${s.duration})\n📍 ${s.location}`}
 function studentMessage(student,items,start,end){
+ const weekdays=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+ const schedule=items.map(s=>{const d=new Date(s.date+'T12:00:00');return '• '+weekdays[d.getDay()]+' — '+s.time}).join('\n');
+ const places=[...new Set(items.map(s=>s.location))];
+ const place=places.length===1?'📍 '+places[0]:'📍 '+places.join(' / ');
  return `Olá ${student.name}! 👋
 
-Segue a proposta de horários para os nossos treinos da semana de ${weekLabel(start,end)}:
+Segue a proposta de horários para os nossos treinos da próxima semana:
 
-${items.map(formatSession).join('\n\n')}
+${schedule}
 
-Confirma-me, por favor, se estes horários são compatíveis contigo.
-Obrigado! 💪
-J.R. Trainer`;
+${place}
+
+Obrigado e boa semana!💪
+j•r Trainer`;
 }
 function renderMarkings(){
  const input=$('markWeek');if(!input.value){$('markingResults').innerHTML='<div class="empty">Escolhe uma data dessa semana para consultar as marcações.</div>';return}
