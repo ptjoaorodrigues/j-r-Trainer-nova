@@ -15,7 +15,7 @@ button:disabled{opacity:.6}.error{display:none;margin-top:15px;padding:12px;bord
 #app{display:none}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}.nav button{margin:0;background:#e4ede3;color:var(--green);padding:11px 5px;font-size:13px}.nav button.active{background:var(--green);color:white}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#eff5ee;border-radius:13px;padding:14px}.stat strong{font-size:24px;display:block}.stat span{font-size:12px;color:var(--muted)}
 .rowitem{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}.rowitem small{display:block;color:var(--muted);margin-top:4px}.rowitem button{margin:0;padding:8px 10px;background:#fff0eb;color:#9d3e25;font-size:12px;width:auto}
-.primary{width:100%;background:var(--orange);color:#29372d}.empty{color:var(--muted);font-size:14px;padding:8px 0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid .wide{grid-column:1/-1}.section{display:none}.section.active{display:block}.logout{background:#e8eee7;color:var(--green);width:100%}.note{font-size:12px;color:var(--muted);line-height:1.5}.pill{background:#eaf3e9;color:#315b40;padding:4px 8px;border-radius:99px;font-size:11px}
+.primary{width:100%;background:var(--orange);color:#29372d}.empty{color:var(--muted);font-size:14px;padding:8px 0}.formgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.formgrid>div{min-width:0}.formgrid input{display:block;width:100%;min-width:0;max-width:100%;appearance:auto}.formgrid label{margin-top:13px}.formgrid .wide{grid-column:1/-1}@media(max-width:420px){.formgrid{grid-template-columns:1fr;gap:4px}}.section{display:none}.section.active{display:block}.logout{background:#e8eee7;color:var(--green);width:100%}.note{font-size:12px;color:var(--muted);line-height:1.5}.pill{background:#eaf3e9;color:#315b40;padding:4px 8px;border-radius:99px;font-size:11px}
 </style>
 </head>
 <body>
@@ -42,7 +42,7 @@ button:disabled{opacity:.6}.error{display:none;margin-top:15px;padding:12px;bord
 <section class="section" id="agenda">
 <div class="panel"><h1>Agenda</h1><p class="muted">Marca sessões individuais ou PT Duo.</p>
 <form id="sessionForm"><label>Aluno 1</label><select id="client1" required><option value="">Selecionar aluno</option></select><label>Aluno 2 (opcional · PT Duo)</label><select id="client2"><option value="">Sem segundo aluno</option></select>
-<div class="formgrid"><div><label>Data</label><input id="sessionDate" type="date" required></div><div><label>Hora</label><input id="sessionTime" type="time" required></div></div>
+<div class="formgrid"><div><label>Data</label><input id="sessionDate" type="date" required style="width:100%;min-width:0"></div><div><label>Hora</label><input id="sessionTime" type="time" required style="width:100%;min-width:0"></div></div>
 <label>Duração</label><select id="duration"><option>30 minutos</option><option selected>45 minutos</option><option>60 minutos</option><option>90 minutos</option></select>
 <label>Local</label><select id="location"><option>VivaGym Parque das Nações</option><option>VivaGym Marquês de Pombal</option><option>Outdoor</option><option>Condomínio</option><option>Outro</option></select>
 <label>Link do grupo WhatsApp (opcional)</label><input id="groupLink" type="url" placeholder="https://chat.whatsapp.com/…"><p class="note">Para sessões Duo, guarda aqui o convite/link do grupo. Ao preparar a mensagem, o link abre o grupo e o texto é copiado para colares no chat.</p>
@@ -71,6 +71,7 @@ try{
 }catch(initError){
  const box=$('error');if(box){box.textContent='Erro ao iniciar a aplicação: '+initError.message;box.style.display='block'}
 }
+const dateInput=$('sessionDate');if(dateInput){dateInput.addEventListener('change',()=>{if(!dateInput.value)return;const d=new Date(dateInput.value+'T12:00:00');if(d.getDay()===0){d.setDate(d.getDate()+1);dateInput.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');alert('A semana na agenda começa à segunda-feira. A data foi ajustada para segunda-feira.')}});
 const initialStudents=[
 ['Ade','932542223'],['Andreia Martins','913432063'],['António Trincão','926997542'],['André Marques','919996034'],['Charlie','964523565'],['Cristiana Fernandes','966599904'],['Cristina Ribeiro','967556295'],['Diogo Sousa','926384073'],['Filipa Chareca','926300886'],['Filipa Costa','932111548'],['Francisco Alves','960003324'],['Inês Lourenço','919128025'],['João Cardoso','966766836'],['João Cardote','914919831'],['João Rodrigues','913933325'],['Jorge Sá','916947095'],['Nuno Silvério','912755733'],['Margarida Fernandes','966047257'],['Pedro Paiva','911125845'],['Ricardo','919827258'],['Ricardo Trindade','911821994'],['Ricardo Sousa','934330478'],['Rita Sena','913223169'],['Rita Martins','913607008'],['Sónia Trindade','962367926']
 ];
