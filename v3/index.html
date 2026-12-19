@@ -59,6 +59,13 @@ const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);let students=[],sessions=[];
 try{students=JSON.parse(localStorage.getItem('jr_v3_students')||'[]');sessions=JSON.parse(localStorage.getItem('jr_v3_sessions')||'[]')}catch(e){}
+const initialStudents=[
+['Ade','932542223'],['Andreia Martins','913432063'],['António Trincão','926997542'],['André Marques','919996034'],['Charlie','964523565'],['Cristiana Fernandes','966599904'],['Cristina Ribeiro','967556295'],['Diogo Sousa','926384073'],['Filipa Chareca','926300886'],['Filipa Costa','932111548'],['Francisco Alves','960003324'],['Inês Lourenço','919128025'],['João Cardoso','966766836'],['João Cardote','914919831'],['João Rodrigues','913933325'],['Jorge Sá','916947095'],['Nuno Silvério','912755733'],['Margarida Fernandes','966047257'],['Pedro Paiva','911125845'],['Ricardo','919827258'],['Ricardo Trindade','911821994'],['Ricardo Sousa','934330478'],['Rita Sena','913223169'],['Rita Martins','913607008'],['Sónia Trindade','962367926']
+];
+if(localStorage.getItem('jr_v3_roster_imported')!=='yes'){
+initialStudents.forEach(([name,phone])=>{if(!students.some(s=>s.phone===phone||s.name.toLowerCase()===name.toLowerCase()))students.push({id:crypto.randomUUID(),name,phone,email:''})});
+localStorage.setItem('jr_v3_students',JSON.stringify(students));localStorage.setItem('jr_v3_roster_imported','yes');
+}
 function save(){localStorage.setItem('jr_v3_students',JSON.stringify(students));localStorage.setItem('jr_v3_sessions',JSON.stringify(sessions));render()}
 function showApp(){ $('login').style.display='none';$('app').style.display='block';render()}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
