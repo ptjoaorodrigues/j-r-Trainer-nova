@@ -67,7 +67,7 @@ let client=null,students=[],sessions=[];
 try{
  if(!window.supabase||!window.supabase.createClient)throw new Error('A biblioteca de autenticação não carregou. Verifica a ligação à internet e tenta novamente.');
  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
- try{students=JSON.parse(localStorage.getItem('jr_v3_students')||'[]');sessions=JSON.parse(localStorage.getItem('jr_v3_sessions')||'[]')}catch(storageError){students=[];sessions=[]}
+ try{const rawStudents=JSON.parse(localStorage.getItem('jr_v3_students')||'[]');const rawSessions=JSON.parse(localStorage.getItem('jr_v3_sessions')||'[]');students=Array.isArray(rawStudents)?rawStudents.filter(s=>s&&typeof s==='object'&&s.id&&s.name):[];sessions=Array.isArray(rawSessions)?rawSessions.filter(s=>s&&typeof s==='object'&&s.id&&s.one&&s.date&&s.time):[]}catch(storageError){students=[];sessions=[]}
 }catch(initError){
  const box=$('error');if(box){box.textContent='Erro ao iniciar a aplicação: '+initError.message;box.style.display='block'}
 }
@@ -82,7 +82,7 @@ try{
  }
 }catch(storageInitError){console.warn('Dados locais indisponíveis:',storageInitError)}
 function save(){localStorage.setItem('jr_v3_students',JSON.stringify(students));localStorage.setItem('jr_v3_sessions',JSON.stringify(sessions));render()}
-function showApp(){ $('login').style.display='none';$('app').style.display='block';render()}
+function showApp(){try{render();$('login').style.display='none';$('app').style.display='block';$('error').style.display='none';$('status').textContent='Sessão iniciada'}catch(appError){$('login').style.display='block';$('app').style.display='none';$('error').textContent='Autenticação concluída, mas houve um erro ao carregar o painel: '+(appError.message||appError);$('error').style.display='block';$('status').textContent='Erro ao carregar dados da aplicação';console.error(appError)}}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
 $('studentCount').textContent=students.length;$('sessionCount').textContent=sessions.length;
