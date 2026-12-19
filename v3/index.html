@@ -104,7 +104,7 @@ const {start,end}=weekBounds(input.value),items=sessionsForWeek(start,end);
 if(!items.length){$('markingResults').innerHTML='<div class="empty">Não existem sessões marcadas para a semana de '+weekLabel(start,end)+'.</div>';return}
 const seen=new Set();let html='<h2>Propostas · '+weekLabel(start,end)+'</h2>';
 students.forEach(st=>{
-const own=items.filter(s=>(s.one===st.id||s.two===st.id)&&(!s.two||s.one===st.id));
+const own=items.filter(s=>s.one===st.id&&!s.two);
 if(own.length&&!seen.has(st.id)){seen.add(st.id);html+='<div class="rowitem"><div><strong>'+escapeHTML(st.name)+'</strong><small>'+own.length+' sessão(ões) · mensagem individual</small></div><button type="button" data-send-student="'+st.id+'" data-start="'+start+'" data-end="'+end+'">WhatsApp</button></div>'}
 });
 const duos=items.filter(s=>s.two);
@@ -118,7 +118,7 @@ const message=studentMessage(st,own,start,end);
 if(!st.phone){alert('Este aluno não tem número de telefone guardado.');return}
 window.open('https://wa.me/'+st.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(message),'_blank');
 };
-window.sendWeeklyDuo=id=>{
+window.sendWeeklyDuo=async id=>{
 const s=sessions.find(x=>x.id===id);if(!s||!s.two)return;
 const message='Olá '+nameOf(s.one)+' e '+nameOf(s.two)+'! 👋\n\nSegue a proposta do vosso treino para a semana selecionada:\n\n'+formatSession(s)+'\n\nConfirmem-me, por favor, se este horário é compatível.\nObrigado! 💪\nJ.R. Trainer';
 try{navigator.clipboard.writeText(message)}catch(e){}
