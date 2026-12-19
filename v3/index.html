@@ -62,16 +62,24 @@ button:disabled{opacity:.6}.error{display:none;margin-top:15px;padding:12px;bord
 <script>
 const SUPABASE_URL='https://xfydklqnjvetunhjngff.supabase.co';
 const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmeWRrbHFuanZldHVuaGpuZ2ZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDMxNzUsImV4cCI6MjExMzExOTE3NX0.dwaAOqZv7kXfrrvETwciyDLJnxK2mX6X_2GupvyBUwc';
-const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);let students=[],sessions=[];
-try{students=JSON.parse(localStorage.getItem('jr_v3_students')||'[]');sessions=JSON.parse(localStorage.getItem('jr_v3_sessions')||'[]')}catch(e){}
+const $=id=>document.getElementById(id);
+let client=null,students=[],sessions=[];
+try{
+ if(!window.supabase||!window.supabase.createClient)throw new Error('A biblioteca de autenticação não carregou. Verifica a ligação à internet e tenta novamente.');
+ client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ try{students=JSON.parse(localStorage.getItem('jr_v3_students')||'[]');sessions=JSON.parse(localStorage.getItem('jr_v3_sessions')||'[]')}catch(storageError){students=[];sessions=[]}
+}catch(initError){
+ const box=$('error');if(box){box.textContent='Erro ao iniciar a aplicação: '+initError.message;box.style.display='block'}
+}
 const initialStudents=[
 ['Ade','932542223'],['Andreia Martins','913432063'],['António Trincão','926997542'],['André Marques','919996034'],['Charlie','964523565'],['Cristiana Fernandes','966599904'],['Cristina Ribeiro','967556295'],['Diogo Sousa','926384073'],['Filipa Chareca','926300886'],['Filipa Costa','932111548'],['Francisco Alves','960003324'],['Inês Lourenço','919128025'],['João Cardoso','966766836'],['João Cardote','914919831'],['João Rodrigues','913933325'],['Jorge Sá','916947095'],['Nuno Silvério','912755733'],['Margarida Fernandes','966047257'],['Pedro Paiva','911125845'],['Ricardo','919827258'],['Ricardo Trindade','911821994'],['Ricardo Sousa','934330478'],['Rita Sena','913223169'],['Rita Martins','913607008'],['Sónia Trindade','962367926']
 ];
-if(localStorage.getItem('jr_v3_roster_imported')!=='yes'){
-initialStudents.forEach(([name,phone])=>{if(!students.some(s=>s.phone===phone||s.name.toLowerCase()===name.toLowerCase()))students.push({id:crypto.randomUUID(),name,phone,email:''})});
-localStorage.setItem('jr_v3_students',JSON.stringify(students));localStorage.setItem('jr_v3_roster_imported','yes');
-}
+try{
+ if(localStorage.getItem('jr_v3_roster_imported')!=='yes'){
+  initialStudents.forEach(([name,phone])=>{if(!students.some(s=>(s.phone||'')===phone||String(s.name||'').toLowerCase()===name.toLowerCase()))students.push({id:crypto.randomUUID(),name,phone,email:''})});
+  localStorage.setItem('jr_v3_students',JSON.stringify(students));localStorage.setItem('jr_v3_roster_imported','yes');
+ }
+}catch(storageInitError){console.warn('Dados locais indisponíveis:',storageInitError)}
 function save(){localStorage.setItem('jr_v3_students',JSON.stringify(students));localStorage.setItem('jr_v3_sessions',JSON.stringify(sessions));render()}
 function showApp(){ $('login').style.display='none';$('app').style.display='block';render()}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -155,7 +163,7 @@ $('markingResults').addEventListener('click',e=>{
 $('studentForm').addEventListener('submit',e=>{e.preventDefault();students.push({id:crypto.randomUUID(),name:$('studentName').value.trim(),phone:$('studentPhone').value.trim(),email:$('studentEmail').value.trim()});e.target.reset();save()});
 $('sessionForm').addEventListener('submit',e=>{e.preventDefault();if($('client1').value===$('client2').value&&$('client2').value){alert('Escolhe dois alunos diferentes para uma sessão Duo.');return}sessions.push({id:crypto.randomUUID(),one:$('client1').value,two:$('client2').value||null,date:$('sessionDate').value,time:$('sessionTime').value,duration:$('duration').value,location:$('location').value,groupLink:$('groupLink').value.trim()});e.target.reset();save()});
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
-$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('error').style.display='none';$('submit').disabled=true;$('submit').textContent='A autenticar…';$('status').textContent='A contactar o servidor…';try{const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(!data.session)throw new Error('O servidor não devolveu uma sessão.');showApp()}catch(err){$('error').textContent=err.message||'Falha de autenticação.';$('error').style.display='block';$('status').textContent='Login não concluído'}finally{$('submit').disabled=false;$('submit').textContent='Entrar'}});
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('error').style.display='none';$('submit').disabled=true;$('submit').textContent='A autenticar…';$('status').textContent='A contactar o servidor…';try{if(!client)throw new Error('A autenticação não foi inicializada. Atualiza a página e tenta novamente.');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(!data.session)throw new Error('O servidor não devolveu uma sessão.');showApp()}catch(err){$('error').textContent=err.message||'Falha de autenticação.';$('error').style.display='block';$('status').textContent='Login não concluído'}finally{$('submit').disabled=false;$('submit').textContent='Entrar'}});
 $('logout').addEventListener('click',async()=>{await client.auth.signOut();$('app').style.display='none';$('login').style.display='block'});
-client.auth.getSession().then(({data})=>{if(data.session)showApp()});
+if(client)client.auth.getSession().then(({data,error})=>{if(error)console.warn('Sessão Supabase:',error.message);if(data&&data.session)showApp()}).catch(err=>console.error('Erro ao verificar sessão:',err));\nwindow.addEventListener('error',e=>{const box=$('error');if(box){box.textContent='Erro interno da página: '+(e.message||'erro JavaScript');box.style.display='block'}});
 </script></body></html>
