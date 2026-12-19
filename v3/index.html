@@ -133,7 +133,7 @@ function renderMarkings(){
  let html='<h2>Propostas · '+weekLabel(start,end)+'</h2>';
  students.forEach(st=>{
   const own=items.filter(s=>s.one===st.id&&!s.two);
-  if(own.length)html+='<div class="rowitem"><div><strong>'+escapeHTML(st.name)+'</strong><small>'+own.length+' sessão(ões) · mensagem individual</small></div><button type="button" data-send-student="'+st.id+'">WhatsApp</button></div>';
+  if(own.length)html+='<div class="rowitem"><div><strong>'+escapeHTML(st.name)+'</strong><small>'+own.length+' sessão(ões) · proposta semanal pronta para WhatsApp</small></div><button type="button" data-send-student="'+st.id+'">Enviar proposta</button></div>';
  });
  items.filter(s=>s.two).forEach(s=>{html+='<div class="rowitem"><div><strong>'+escapeHTML(nameOf(s.one)+' + '+nameOf(s.two))+'</strong><small>'+escapeHTML(s.date)+' · '+escapeHTML(s.time)+' · PT Duo</small></div><button type="button" data-send-duo="'+s.id+'">WhatsApp grupo</button></div>'});
  $('markingResults').innerHTML=html;
