@@ -16,6 +16,14 @@ button:disabled{opacity:.6}.error{display:none;margin-top:15px;padding:12px;bord
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#eff5ee;border-radius:13px;padding:14px}.stat strong{font-size:24px;display:block}.stat span{font-size:12px;color:var(--muted)}
 .rowitem{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}.rowitem small{display:block;color:var(--muted);margin-top:4px}.rowitem button{margin:0;padding:8px 10px;background:#fff0eb;color:#9d3e25;font-size:12px;width:auto}
 .primary{width:100%;background:var(--orange);color:#29372d}.empty{color:var(--muted);font-size:14px;padding:8px 0}.formgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.formgrid>div{min-width:0}.formgrid input{display:block;width:100%;min-width:0;max-width:100%;appearance:auto}.formgrid label{margin-top:13px}.formgrid .wide{grid-column:1/-1}@media(max-width:420px){.formgrid{grid-template-columns:1fr;gap:4px}}.section{display:none}.section.active{display:block}.logout{background:#e8eee7;color:var(--green);width:100%}.note{font-size:12px;color:var(--muted);line-height:1.5}.pill{background:#eaf3e9;color:#315b40;padding:4px 8px;border-radius:99px;font-size:11px}
+.student-sessions{border:1px solid var(--line);border-radius:13px;margin:9px 0;background:#fff;overflow:hidden}
+.student-sessions summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;cursor:pointer;list-style:none}
+.student-sessions summary::-webkit-details-marker{display:none}
+.student-sessions summary:after{content:"⌄";font-size:20px;color:var(--muted);margin-left:auto}
+.student-sessions[open] summary:after{content:"⌃"}
+.session-details{padding:0 10px 8px}
+.session-details .rowitem{margin:7px 0}
+.session-details .rowitem button{padding:8px;font-size:12px}
 </style>
 </head>
 <body>
@@ -90,7 +98,13 @@ const opts='<option value="">Selecionar aluno</option>'+students.map(s=>'<option
 $('client1').innerHTML=opts;$('client2').innerHTML='<option value="">Sem segundo aluno</option>'+students.map(s=>'<option value="'+s.id+'">'+escapeHTML(s.name)+'</option>').join('');
 $('studentList').innerHTML=students.length?students.map(s=>'<div class="rowitem"><div><strong>'+escapeHTML(s.name)+'</strong><small>'+escapeHTML(s.phone||'Sem contacto')+' · '+escapeHTML(s.email||'')+'</small></div><button type="button" data-delete-student="'+s.id+'">Apagar</button></div>').join(''):'<div class="empty">Ainda não adicionaste alunos.</div>';
 const sorted=[...sessions].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
-$('sessionList').innerHTML=sorted.length?sorted.map(s=>'<div class="rowitem"><div><strong>'+escapeHTML(nameOf(s.one)+(s.two?' + '+nameOf(s.two):''))+'</strong><small>'+escapeHTML(s.date)+' · '+escapeHTML(s.time)+' · '+escapeHTML(s.duration)+'<br>'+escapeHTML(s.location)+'</small></div>'+(s.two?'<button type="button" data-send-duo="'+s.id+'">WhatsApp grupo</button>':'')+'<button type="button" data-edit-session="'+s.id+'">Editar</button><button type="button" data-delete-session="'+s.id+'">Apagar</button></div>').join(''):'<div class="empty">Ainda não existem sessões.</div>';
+const groups=new Map();
+sorted.forEach(s=>{const key=s.two?[s.one,s.two].sort().join('|'):'student:'+s.one;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s)});
+$('sessionList').innerHTML=sorted.length?[...groups.values()].map(items=>{
+ const first=items[0],label=nameOf(first.one)+(first.two?' + '+nameOf(first.two):'');
+ const detail=items.map(s=>'<div class="rowitem"><div><strong>'+escapeHTML(s.date.split('-').reverse().join('/')+' · '+s.time)+'</strong><small>'+escapeHTML(s.duration)+'<br>'+escapeHTML(s.location)+'</small></div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end">'+(s.two?'<button type="button" data-send-duo="'+s.id+'">WhatsApp</button>':'')+'<button type="button" data-edit-session="'+s.id+'">Editar</button><button type="button" data-delete-session="'+s.id+'">Apagar</button></div></div>').join('');
+ return '<details class="student-sessions"><summary><strong>'+escapeHTML(label)+'</strong><span class="pill">'+items.length+' '+(items.length===1?'treino':'treinos')+'</span></summary><div class="session-details">'+detail+'</div></details>';
+}).join(''):'<div class="empty">Ainda não existem sessões.</div>';
 const upcoming=sorted.filter(s=>s.date>=new Date().toISOString().slice(0,10)).slice(0,4);
 $('nextSessions').innerHTML=upcoming.length?upcoming.map(s=>'<div class="rowitem"><div><strong>'+escapeHTML(nameOf(s.one)+(s.two?' + '+nameOf(s.two):''))+'</strong><small>'+escapeHTML(s.date)+' · '+escapeHTML(s.time)+'</small></div><span class="pill">'+escapeHTML(s.duration)+'</span></div>').join(''):'<div class="empty">Ainda não existem sessões marcadas.</div>';
 }
