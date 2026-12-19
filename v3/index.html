@@ -4,16 +4,18 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#153d32"><title>J.R. Trainer V3</title>
 <style>
-:root{--green:#153d32;--light:#b8d5bd;--cream:#f7f3e8;--orange:#e89b4c;--ink:#20352c}
+:root{--green:#153d32;--light:#b8d5bd;--cream:#f7f3e8;--orange:#e89b4c;--ink:#20352c;--muted:#718078;--line:#e1e8df}
 *{box-sizing:border-box}body{margin:0;background:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}
-header{background:var(--green);color:white;padding:28px 20px 34px;border-radius:0 0 25px 25px;text-align:center}
-.logo{font-size:36px;font-weight:750;letter-spacing:-1px}.logo span{color:var(--light)}header p{margin:5px 0 0;color:#dce9df;font-size:14px}
-main{width:min(440px,calc(100% - 32px));margin:28px auto}.panel{background:white;border-radius:20px;padding:24px;box-shadow:0 8px 26px #153d3210}
-h1{font-size:23px;margin:0 0 8px}p.muted{color:#718078;font-size:14px;margin:0 0 22px}
-label{display:block;font-size:13px;font-weight:650;margin:15px 0 7px}input{width:100%;padding:14px 13px;border:1px solid #dce4dc;border-radius:11px;font-size:16px;background:#fcfcfa;color:var(--ink)}
-button{border:0;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:700;cursor:pointer;background:var(--green);color:white;width:100%;margin-top:20px}
+header{background:var(--green);color:white;padding:22px 18px 24px;border-radius:0 0 25px 25px;text-align:center}.logo{font-size:30px;font-weight:780;letter-spacing:-1px}.logo span{color:var(--light)}header p{margin:4px 0 0;color:#dce9df;font-size:13px}
+main{width:min(650px,calc(100% - 28px));margin:20px auto 40px}.panel{background:white;border-radius:19px;padding:20px;box-shadow:0 8px 26px #153d3210;margin-bottom:16px}
+h1{font-size:23px;margin:0 0 7px}h2{font-size:18px;margin:0 0 14px}p.muted{color:var(--muted);font-size:14px;margin:0 0 18px}
+label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}input,select{width:100%;padding:12px;border:1px solid #dce4dc;border-radius:11px;font-size:16px;background:#fcfcfa;color:var(--ink)}
+button{border:0;border-radius:11px;padding:13px 15px;font-size:15px;font-weight:700;cursor:pointer;background:var(--green);color:white;margin-top:12px}
 button:disabled{opacity:.6}.error{display:none;margin-top:15px;padding:12px;border-radius:10px;background:#fff0eb;color:#9d3e25;font-size:14px;overflow-wrap:anywhere}.status{margin-top:13px;color:#62766a;font-size:13px;text-align:center}
-#dashboard{display:none}.tile{background:#f1f6ef;border-radius:12px;padding:16px;margin-top:12px}.logout{background:var(--orange);color:#2c332b}
+#app{display:none}.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.nav button{margin:0;background:#e4ede3;color:var(--green);padding:11px 5px;font-size:13px}.nav button.active{background:var(--green);color:white}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#eff5ee;border-radius:13px;padding:14px}.stat strong{font-size:24px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.rowitem{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}.rowitem small{display:block;color:var(--muted);margin-top:4px}.rowitem button{margin:0;padding:8px 10px;background:#fff0eb;color:#9d3e25;font-size:12px;width:auto}
+.primary{width:100%;background:var(--orange);color:#29372d}.empty{color:var(--muted);font-size:14px;padding:8px 0}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.formgrid .wide{grid-column:1/-1}.section{display:none}.section.active{display:block}.logout{background:#e8eee7;color:var(--green);width:100%}.note{font-size:12px;color:var(--muted);line-height:1.5}.pill{background:#eaf3e9;color:#315b40;padding:4px 8px;border-radius:99px;font-size:11px}
 </style>
 </head>
 <body>
@@ -21,24 +23,61 @@ button:disabled{opacity:.6}.error{display:none;margin-top:15px;padding:12px;bord
 <main>
 <section class="panel" id="login">
 <h1>Bem-vindo</h1><p class="muted">Entra na tua área de treinador.</p>
-<form id="loginForm">
-<label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
 <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
-<button id="submit" type="submit">Entrar</button>
-</form><div class="error" id="error" role="alert"></div><div class="status" id="status">J.R. Trainer V3 · ambiente inicial</div>
+<button id="submit" type="submit" style="width:100%">Entrar</button></form>
+<div class="error" id="error" role="alert"></div><div class="status" id="status">J.R. Trainer V3</div>
 </section>
-<section class="panel" id="dashboard"><h1>Autenticação concluída</h1><p class="muted">Sessão iniciada com sucesso.</p><div class="tile">A base da V3 está pronta. Os módulos de gestão serão desenvolvidos e ligados à base de dados em etapas.</div><button class="logout" id="logout">Terminar sessão</button></section>
+<section id="app">
+<div class="nav"><button class="active" data-tab="home">⌂ Início</button><button data-tab="students">♙ Alunos</button><button data-tab="agenda">▦ Agenda</button></div>
+<section class="section active" id="home">
+<div class="panel"><h1>Olá, treinador!</h1><p class="muted">Resumo da tua gestão</p><div class="stats"><div class="stat"><strong id="studentCount">0</strong><span>Alunos ativos</span></div><div class="stat"><strong id="sessionCount">0</strong><span>Sessões marcadas</span></div></div></div>
+<div class="panel"><h2>Próximas sessões</h2><div id="nextSessions" class="empty">Ainda não existem sessões marcadas.</div></div>
+</section>
+<section class="section" id="students">
+<div class="panel"><h1>Alunos</h1><p class="muted">Cria e gere a tua lista de alunos.</p>
+<form id="studentForm"><label>Nome completo</label><input id="studentName" required placeholder="Nome do aluno"><label>Contacto telefónico</label><input id="studentPhone" type="tel" placeholder="9xx xxx xxx"><label>Email (opcional)</label><input id="studentEmail" type="email" placeholder="email@exemplo.pt"><button class="primary" type="submit">＋ Adicionar aluno</button></form></div>
+<div class="panel"><h2>Lista de alunos</h2><div id="studentList" class="empty">Ainda não adicionaste alunos.</div></div>
+</section>
+<section class="section" id="agenda">
+<div class="panel"><h1>Agenda</h1><p class="muted">Marca sessões individuais ou PT Duo.</p>
+<form id="sessionForm"><label>Aluno 1</label><select id="client1" required><option value="">Selecionar aluno</option></select><label>Aluno 2 (opcional · PT Duo)</label><select id="client2"><option value="">Sem segundo aluno</option></select>
+<div class="formgrid"><div><label>Data</label><input id="sessionDate" type="date" required></div><div><label>Hora</label><input id="sessionTime" type="time" required></div></div>
+<label>Duração</label><select id="duration"><option>30 minutos</option><option selected>45 minutos</option><option>60 minutos</option><option>90 minutos</option></select>
+<label>Local</label><select id="location"><option>VivaGym Parque das Nações</option><option>VivaGym Marquês de Pombal</option><option>Outdoor</option><option>Condomínio</option><option>Outro</option></select>
+<button class="primary" type="submit">＋ Marcar sessão</button></form></div>
+<div class="panel"><h2>Sessões marcadas</h2><div id="sessionList" class="empty">Ainda não existem sessões.</div></div>
+</section>
+<div class="panel"><p class="note">Nota: esta primeira etapa guarda os dados neste navegador/dispositivo. Ainda não estão sincronizados com uma base de dados na nuvem. Evita usar esta versão para registos definitivos até ligarmos uma base de dados própria.</p><button class="logout" id="logout">Terminar sessão</button></div>
+</section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://xfydklqnjvetunhjngff.supabase.co';
 const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmeWRrbHFuanZldHVuaGpuZ2ZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDMxNzUsImV4cCI6MjExMzExOTE3NX0.dwaAOqZv7kXfrrvETwciyDLJnxK2mX6X_2GupvyBUwc';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const form=document.getElementById('loginForm'),btn=document.getElementById('submit'),errorBox=document.getElementById('error');
-function showError(msg){errorBox.textContent=msg;errorBox.style.display='block'}
-function showDashboard(){document.getElementById('login').style.display='none';document.getElementById('dashboard').style.display='block'}
-form.addEventListener('submit',async e=>{e.preventDefault();errorBox.style.display='none';btn.disabled=true;btn.textContent='A autenticar…';document.getElementById('status').textContent='A contactar o servidor…';try{const {data,error}=await client.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error)throw error;if(!data.session)throw new Error('O servidor não devolveu uma sessão.');showDashboard()}catch(err){showError(err.message||'Falha de autenticação.');document.getElementById('status').textContent='Login não concluído';}finally{btn.disabled=false;btn.textContent='Entrar'}});
-document.getElementById('logout').addEventListener('click',async()=>{await client.auth.signOut();document.getElementById('dashboard').style.display='none';document.getElementById('login').style.display='block'});
-client.auth.getSession().then(({data})=>{if(data.session)showDashboard()});
-</script>
-</body></html>
+const $=id=>document.getElementById(id);let students=[],sessions=[];
+try{students=JSON.parse(localStorage.getItem('jr_v3_students')||'[]');sessions=JSON.parse(localStorage.getItem('jr_v3_sessions')||'[]')}catch(e){}
+function save(){localStorage.setItem('jr_v3_students',JSON.stringify(students));localStorage.setItem('jr_v3_sessions',JSON.stringify(sessions));render()}
+function showApp(){ $('login').style.display='none';$('app').style.display='block';render()}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+$('studentCount').textContent=students.length;$('sessionCount').textContent=sessions.length;
+const opts='<option value="">Selecionar aluno</option>'+students.map(s=>'<option value="'+s.id+'">'+escapeHTML(s.name)+'</option>').join('');
+$('client1').innerHTML=opts;$('client2').innerHTML='<option value="">Sem segundo aluno</option>'+students.map(s=>'<option value="'+s.id+'">'+escapeHTML(s.name)+'</option>').join('');
+$('studentList').innerHTML=students.length?students.map(s=>'<div class="rowitem"><div><strong>'+escapeHTML(s.name)+'</strong><small>'+escapeHTML(s.phone||'Sem contacto')+' · '+escapeHTML(s.email||'')+'</small></div><button onclick="deleteStudent(\''+s.id+'\')">Apagar</button></div>').join(''):'<div class="empty">Ainda não adicionaste alunos.</div>';
+const sorted=[...sessions].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+$('sessionList').innerHTML=sorted.length?sorted.map(s=>'<div class="rowitem"><div><strong>'+escapeHTML(nameOf(s.one)+(s.two?' + '+nameOf(s.two):''))+'</strong><small>'+escapeHTML(s.date)+' · '+escapeHTML(s.time)+' · '+escapeHTML(s.duration)+'<br>'+escapeHTML(s.location)+'</small></div><button onclick="deleteSession(\''+s.id+'\')">Apagar</button></div>').join(''):'<div class="empty">Ainda não existem sessões.</div>';
+const upcoming=sorted.filter(s=>s.date>=new Date().toISOString().slice(0,10)).slice(0,4);
+$('nextSessions').innerHTML=upcoming.length?upcoming.map(s=>'<div class="rowitem"><div><strong>'+escapeHTML(nameOf(s.one)+(s.two?' + '+nameOf(s.two):''))+'</strong><small>'+escapeHTML(s.date)+' · '+escapeHTML(s.time)+'</small></div><span class="pill">'+escapeHTML(s.duration)+'</span></div>').join(''):'<div class="empty">Ainda não existem sessões marcadas.</div>';
+}
+function nameOf(id){return students.find(s=>s.id===id)?.name||'Aluno removido'}
+window.deleteStudent=id=>{if(confirm('Apagar este aluno?')){students=students.filter(s=>s.id!==id);sessions=sessions.filter(s=>s.one!==id&&s.two!==id);save()}}
+window.deleteSession=id=>{if(confirm('Apagar esta sessão?')){sessions=sessions.filter(s=>s.id!==id);save()}}
+$('studentForm').addEventListener('submit',e=>{e.preventDefault();students.push({id:crypto.randomUUID(),name:$('studentName').value.trim(),phone:$('studentPhone').value.trim(),email:$('studentEmail').value.trim()});e.target.reset();save()});
+$('sessionForm').addEventListener('submit',e=>{e.preventDefault();if($('client1').value===$('client2').value&&$('client2').value){alert('Escolhe dois alunos diferentes para uma sessão Duo.');return}sessions.push({id:crypto.randomUUID(),one:$('client1').value,two:$('client2').value||null,date:$('sessionDate').value,time:$('sessionTime').value,duration:$('duration').value,location:$('location').value});e.target.reset();save()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('error').style.display='none';$('submit').disabled=true;$('submit').textContent='A autenticar…';$('status').textContent='A contactar o servidor…';try{const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(!data.session)throw new Error('O servidor não devolveu uma sessão.');showApp()}catch(err){$('error').textContent=err.message||'Falha de autenticação.';$('error').style.display='block';$('status').textContent='Login não concluído'}finally{$('submit').disabled=false;$('submit').textContent='Entrar'}});
+$('logout').addEventListener('click',async()=>{await client.auth.signOut();$('app').style.display='none';$('login').style.display='block'});
+client.auth.getSession().then(({data})=>{if(data.session)showApp()});
+</script></body></html>
