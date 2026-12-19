@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153d32"><title>J.R. Trainer V3</title>
+<style>
+:root{--green:#153d32;--light:#b8d5bd;--cream:#f7f3e8;--orange:#e89b4c;--ink:#20352c}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}
+header{background:var(--green);color:white;padding:28px 20px 34px;border-radius:0 0 25px 25px;text-align:center}
+.logo{font-size:36px;font-weight:750;letter-spacing:-1px}.logo span{color:var(--light)}header p{margin:5px 0 0;color:#dce9df;font-size:14px}
+main{width:min(440px,calc(100% - 32px));margin:28px auto}.panel{background:white;border-radius:20px;padding:24px;box-shadow:0 8px 26px #153d3210}
+h1{font-size:23px;margin:0 0 8px}p.muted{color:#718078;font-size:14px;margin:0 0 22px}
+label{display:block;font-size:13px;font-weight:650;margin:15px 0 7px}input{width:100%;padding:14px 13px;border:1px solid #dce4dc;border-radius:11px;font-size:16px;background:#fcfcfa;color:var(--ink)}
+button{border:0;border-radius:12px;padding:14px 18px;font-size:16px;font-weight:700;cursor:pointer;background:var(--green);color:white;width:100%;margin-top:20px}
+button:disabled{opacity:.6}.error{display:none;margin-top:15px;padding:12px;border-radius:10px;background:#fff0eb;color:#9d3e25;font-size:14px;overflow-wrap:anywhere}.status{margin-top:13px;color:#62766a;font-size:13px;text-align:center}
+#dashboard{display:none}.tile{background:#f1f6ef;border-radius:12px;padding:16px;margin-top:12px}.logout{background:var(--orange);color:#2c332b}
+</style>
+</head>
+<body>
+<header><div class="logo">J<span>.</span>R Trainer</div><p>Gestão de Personal Training · V3</p></header>
+<main>
+<section class="panel" id="login">
+<h1>Bem-vindo</h1><p class="muted">Entra na tua área de treinador.</p>
+<form id="loginForm">
+<label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="submit" type="submit">Entrar</button>
+</form><div class="error" id="error" role="alert"></div><div class="status" id="status">J.R. Trainer V3 · ambiente inicial</div>
+</section>
+<section class="panel" id="dashboard"><h1>Autenticação concluída</h1><p class="muted">Sessão iniciada com sucesso.</p><div class="tile">A base da V3 está pronta. Os módulos de gestão serão desenvolvidos e ligados à base de dados em etapas.</div><button class="logout" id="logout">Terminar sessão</button></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://xfydklqnjvetunhjngff.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmeWRrbHFuanZldHVuaGpuZ2ZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDMxNzUsImV4cCI6MjExMzExOTE3NX0.dwaAOqZv7kXfrrvETwciyDLJnxK2mX6X_2GupvyBUwc';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const form=document.getElementById('loginForm'),btn=document.getElementById('submit'),errorBox=document.getElementById('error');
+function showError(msg){errorBox.textContent=msg;errorBox.style.display='block'}
+function showDashboard(){document.getElementById('login').style.display='none';document.getElementById('dashboard').style.display='block'}
+form.addEventListener('submit',async e=>{e.preventDefault();errorBox.style.display='none';btn.disabled=true;btn.textContent='A autenticar…';document.getElementById('status').textContent='A contactar o servidor…';try{const {data,error}=await client.auth.signInWithPassword({email:document.getElementById('email').value.trim(),password:document.getElementById('password').value});if(error)throw error;if(!data.session)throw new Error('O servidor não devolveu uma sessão.');showDashboard()}catch(err){showError(err.message||'Falha de autenticação.');document.getElementById('status').textContent='Login não concluído';}finally{btn.disabled=false;btn.textContent='Entrar'}});
+document.getElementById('logout').addEventListener('click',async()=>{await client.auth.signOut();document.getElementById('dashboard').style.display='none';document.getElementById('login').style.display='block'});
+client.auth.getSession().then(({data})=>{if(data.session)showDashboard()});
+</script>
+</body></html>
