@@ -134,11 +134,19 @@ function renderMarkings(){
  $('markingResults').innerHTML=html;
 }
 window.sendWeeklyStudent=id=>{
- const input=$('markWeek'),{start,end}=weekBounds(input.value),st=students.find(x=>x.id===id);if(!st)return;
+ const input=$('markWeek'),st=students.find(x=>x.id===id);if(!st)return;
+ if(!input.value){alert('Seleciona primeiro a semana e carrega em “Ver horários da semana”.');return}
+ const {start,end}=weekBounds(input.value);
  const own=sessionsForWeek(start,end).filter(s=>s.one===id&&!s.two);
+ if(!own.length){alert('Não existem sessões individuais deste aluno na semana selecionada.');return}
  const message=studentMessage(st,own,start,end);
  if(!st.phone){alert('Este aluno não tem número de telefone guardado.');return}
- window.open('https://wa.me/'+st.phone.replace(/\D/g,'')+'?text='+encodeURIComponent(message),'_blank');
+ let phone=String(st.phone).replace(/\D/g,'');
+ if(phone.startsWith('00'))phone=phone.slice(2);
+ if(phone.length===9&&phone.startsWith('9'))phone='351'+phone;
+ if(!phone.startsWith('351')&&phone.length<10){alert('O número de telefone parece incompleto. Confirma o contacto do aluno.');return}
+ const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+ const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';document.body.appendChild(link);link.click();link.remove();
 };
 window.sendWeeklyDuo=async id=>{
  const s=sessions.find(x=>x.id===id);if(!s||!s.two)return;
