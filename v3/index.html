@@ -114,12 +114,9 @@ function studentMessage(student,items,start,end){
  const ordered=[...items].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
  const schedule=ordered.map(s=>{const d=new Date(s.date+'T12:00:00');return '• '+weekdays[d.getDay()]+' — '+s.time}).join('\n');
  return `Olá ${student.name}! 👋
-
 Segue a proposta de horários para os nossos treinos da próxima semana:
 
 ${schedule}
-
-${place}
 
 Obrigado e boa semana!💪
 j•r Trainer`;
