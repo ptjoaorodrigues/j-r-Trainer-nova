@@ -82,7 +82,7 @@ try{
  }
 }catch(storageInitError){console.warn('Dados locais indisponíveis:',storageInitError)}
 function save(){localStorage.setItem('jr_v3_students',JSON.stringify(students));localStorage.setItem('jr_v3_sessions',JSON.stringify(sessions));render()}
-function showApp(){try{render();$('login').style.display='none';$('app').style.display='block';$('error').style.display='none';$('status').textContent='Sessão iniciada'}catch(appError){$('login').style.display='block';$('app').style.display='none';$('error').textContent='Autenticação concluída, mas houve um erro ao carregar o painel: '+(appError.message||appError);$('error').style.display='block';$('status').textContent='Erro ao carregar dados da aplicação';console.error(appError)}}
+function showApp(){ $('login').style.display='none';$('app').style.display='block';$('error').style.display='none';$('status').textContent='Sessão iniciada';try{document.querySelectorAll('#app .section').forEach(x=>x.classList.toggle('active',x.id==='home'));document.querySelectorAll('#app [data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='home'));render()}catch(appError){console.error('Painel após login:',appError);let box=$('appStartupError');if(!box){box=document.createElement('div');box.id='appStartupError';box.className='panel error';box.style.display='block';$('app').prepend(box)}box.textContent='Entraste com sucesso, mas o painel teve um erro ao carregar: '+(appError.message||appError)+'. Atualiza a página ou termina sessão e volta a entrar.'}}
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
 $('studentCount').textContent=students.length;$('sessionCount').textContent=sessions.length;
