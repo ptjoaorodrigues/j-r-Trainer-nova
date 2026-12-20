@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#153d32"><title>J.R. Trainer V3</title>
+<style>
+:root{--green:#153d32;--light:#b8d5bd;--cream:#f7f3e8;--orange:#e89b4c;--ink:#20352c;--muted:#718078;--line:#e1e8df}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);min-height:100vh}
+header{background:var(--green);color:white;padding:22px 18px 24px;border-radius:0 0 25px 25px;text-align:center}.logo{font-size:30px;font-weight:780;letter-spacing:-1px}.logo span{color:var(--light)}header p{margin:4px 0 0;color:#dce9df;font-size:13px}
+main{width:min(650px,calc(100% - 28px));margin:20px auto 40px}.panel{background:white;border-radius:19px;padding:20px;box-shadow:0 8px 26px #153d3210;margin-bottom:16px}
+h1{font-size:23px;margin:0 0 7px}h2{font-size:18px;margin:0 0 14px}p.muted{color:var(--muted);font-size:14px;margin:0 0 18px}
+label{display:block;font-size:13px;font-weight:650;margin:13px 0 6px}input,select{width:100%;padding:12px;border:1px solid #dce4dc;border-radius:11px;font-size:16px;background:#fcfcfa;color:var(--ink)}
+button{border:0;border-radius:11px;padding:13px 15px;font-size:15px;font-weight:700;cursor:pointer;background:var(--green);color:white;margin-top:12px}
+button:disabled{opacity:.6}.error{display:none;margin-top:15px;padding:12px;border-radius:10px;background:#fff0eb;color:#9d3e25;font-size:14px;overflow-wrap:anywhere}.status{margin-top:13px;color:#62766a;font-size:13px;text-align:center}
+#app{display:none}.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}.nav button{margin:0;background:#e4ede3;color:var(--green);padding:11px 5px;font-size:13px}.nav button.active{background:var(--green);color:white}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#eff5ee;border-radius:13px;padding:14px}.stat strong{font-size:24px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.rowitem{border:1px solid var(--line);border-radius:12px;padding:13px;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:12px}.rowitem small{display:block;color:var(--muted);margin-top:4px}.rowitem button{margin:0;padding:8px 10px;background:#fff0eb;color:#9d3e25;font-size:12px;width:auto}
+.primary{width:100%;background:var(--orange);color:#29372d}.empty{color:var(--muted);font-size:14px;padding:8px 0}.formgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}.formgrid>div{min-width:0}.formgrid input{display:block;width:100%;min-width:0;max-width:100%;appearance:auto}.formgrid label{margin-top:13px}.formgrid .wide{grid-column:1/-1}@media(max-width:420px){.formgrid{grid-template-columns:1fr;gap:4px}}.section{display:none}.section.active{display:block}.logout{background:#e8eee7;color:var(--green);width:100%}.note{font-size:12px;color:var(--muted);line-height:1.5}.pill{background:#eaf3e9;color:#315b40;padding:4px 8px;border-radius:99px;font-size:11px}
+.student-sessions{border:1px solid var(--line);border-radius:13px;margin:9px 0;background:#fff;overflow:hidden}
+.student-sessions summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;cursor:pointer;list-style:none}
+.student-sessions summary::-webkit-details-marker{display:none}
+.student-sessions summary:after{content:"⌄";font-size:20px;color:var(--muted);margin-left:auto}
+.student-sessions[open] summary:after{content:"⌃"}
+.session-details{padding:0 10px 8px}
+.session-details .rowitem{margin:7px 0}
+.session-details .rowitem button{padding:8px;font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="logo">J<span>.</span>R Trainer</div><p>Gestão de Personal Training · V3</p></header>
+<main>
+<section class="panel" id="login">
+<h1>Bem-vindo</h1><p class="muted">Entra na tua área de treinador.</p>
+<form id="loginForm"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required>
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required>
+<button id="submit" type="submit" style="width:100%">Entrar</button></form>
+<div class="error" id="error" role="alert"></div><div class="status" id="status">J.R. Trainer V3</div>
+</section>
+<section id="app">
+<div class="nav"><button class="active" data-tab="home">⌂ Início</button><button data-tab="students">♙ Alunos</button><button data-tab="agenda">▦ Agenda</button><button data-tab="markings">▣ Marcações</button></div>
+<section class="section active" id="home">
+<div class="panel"><h1>Olá, treinador!</h1><p class="muted">Resumo da tua gestão</p><div class="stats"><div class="stat"><strong id="studentCount">0</strong><span>Alunos ativos</span></div><div class="stat"><strong id="sessionCount">0</strong><span>Sessões marcadas</span></div></div></div>
+<div class="panel"><h2>Próximas sessões</h2><div id="nextSessions" class="empty">Ainda não existem sessões marcadas.</div></div>
+</section>
+<section class="section" id="students">
+<div class="panel"><h1>Alunos</h1><p class="muted">Cria e gere a tua lista de alunos.</p>
+<form id="studentForm"><label>Nome completo</label><input id="studentName" required placeholder="Nome do aluno"><label>Contacto telefónico</label><input id="studentPhone" type="tel" placeholder="9xx xxx xxx"><label>Email (opcional)</label><input id="studentEmail" type="email" placeholder="email@exemplo.pt"><button class="primary" type="submit">＋ Adicionar aluno</button></form></div>
+<div class="panel"><h2>Lista de alunos</h2><div id="studentList" class="empty">Ainda não adicionaste alunos.</div></div>
+</section>
+<section class="section" id="agenda">
+<div class="panel"><h1>Agenda</h1><p class="muted">Marca sessões individuais ou PT Duo.</p>
+<form id="sessionForm"><label>Quantidade de sessões a marcar</label><select id="batchCount"><option value="1">1 sessão</option><option value="2">2 sessões</option><option value="3">3 sessões</option><option value="4">4 sessões</option><option value="5">5 sessões</option></select><p class="note">Seleciona primeiro quantas sessões queres marcar. Depois preenche a data, hora e local da sessão 1 e, se escolheres mais sessões, os dados das sessões seguintes.</p>
+<label>Aluno 1</label><select id="client1" required><option value="">Selecionar aluno</option></select><label>Aluno 2 (opcional · PT Duo)</label><select id="client2"><option value="">Sem segundo aluno</option></select><div class="formgrid"><div><label>Data da sessão 1</label><input id="sessionDate" type="date" required style="width:100%;min-width:0"></div><div><label>Hora da sessão 1</label><input id="sessionTime" type="time" required style="width:100%;min-width:0"></div></div><div id="batchExtra"></div>
+<label>Duração</label><select id="duration"><option>30 minutos</option><option selected>45 minutos</option><option>60 minutos</option><option>90 minutos</option></select>
+<label>Local da sessão 1</label><select id="location"><option>VivaGym Parque das Nações</option><option>VivaGym Marquês de Pombal</option><option>Outdoor</option><option>Condomínio</option><option>Outro</option><option>On-line</option></select>
+<label>Link do grupo WhatsApp (opcional)</label><input id="groupLink" type="url" placeholder="https://chat.whatsapp.com/…"><p class="note">Para sessões Duo, guarda aqui o convite/link do grupo. Ao preparar a mensagem, o link abre o grupo e o texto é copiado para colares no chat.</p>
+<button class="primary" id="sessionSubmit" type="submit">＋ Marcar sessão</button><button type="button" id="cancelEdit" style="display:none;width:100%;background:#e8eee7;color:var(--green)">Cancelar edição</button></form></div>
+<div class="panel"><h2>Sessões marcadas</h2><div id="sessionList" class="empty">Ainda não existem sessões.</div></div>
+</section>
+<section class="section" id="markings">
+<div class="panel"><h1>Marcações semanais</h1><p class="muted">Prepara a proposta de horários para a semana seguinte, em qualquer dia. Escolhe uma data dentro da semana que queres organizar.</p>
+<label>Semana a preparar (escolhe uma data dessa semana)</label><input id="markWeek" type="date">
+<button class="primary" id="loadMarkings" type="button">Ver horários da semana</button><div id="markingResults" class="empty">Escolhe a semana e carrega em “Ver horários da semana”.</div></div>
+<div class="panel"><p class="note">Cada aluno recebe apenas os seus próprios horários numa mensagem personalizada. Para PT Duo, a mensagem é conjunta e podes abrir o link do grupo WhatsApp guardado na sessão. A aplicação prepara o texto; tu confirmas e envias no WhatsApp.</p></div>
+</section>
+<div class="panel"><p class="note">Nota: esta primeira etapa guarda os dados neste navegador/dispositivo. Ainda não estão sincronizados com uma base de dados na nuvem. Evita usar esta versão para registos definitivos até ligarmos uma base de dados própria.</p><button class="logout" id="logout">Terminar sessão</button></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://xfydklqnjvetunhjngff.supabase.co';
+const SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhmeWRrbHFuanZldHVuaGpuZ2ZmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc1NDMxNzUsImV4cCI6MjExMzExOTE3NX0.dwaAOqZv7kXfrrvETwciyDLJnxK2mX6X_2GupvyBUwc';
+const $=id=>document.getElementById(id);
+let client=null,students=[],sessions=[],editingSessionId=null;
+try{
+ if(!window.supabase||!window.supabase.createClient)throw new Error('A biblioteca de autenticação não carregou. Verifica a ligação à internet e tenta novamente.');
+ client=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ try{const rawStudents=JSON.parse(localStorage.getItem('jr_v3_students')||'[]');const rawSessions=JSON.parse(localStorage.getItem('jr_v3_sessions')||'[]');students=Array.isArray(rawStudents)?rawStudents.filter(s=>s&&typeof s==='object'&&s.id&&s.name):[];sessions=Array.isArray(rawSessions)?rawSessions.filter(s=>s&&typeof s==='object'&&s.id&&s.one&&s.date&&s.time):[]}catch(storageError){students=[];sessions=[]}
+}catch(initError){
+ const box=$('error');if(box){box.textContent='Erro ao iniciar a aplicação: '+initError.message;box.style.display='block'}
+}
+const dateInput=$('sessionDate');if(dateInput){dateInput.addEventListener('change',()=>{if(!dateInput.value)return;const d=new Date(dateInput.value+'T12:00:00');if(d.getDay()===0){d.setDate(d.getDate()+1);dateInput.value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');alert('A semana na agenda começa à segunda-feira. A data foi ajustada para segunda-feira.')}});}
+const initialStudents=[
+['Ade','932542223'],['Andreia Martins','913432063'],['António Trincão','926997542'],['André Marques','919996034'],['Charlie','964523565'],['Cristiana Fernandes','966599904'],['Cristina Ribeiro','967556295'],['Diogo Sousa','926384073'],['Filipa Chareca','926300886'],['Filipa Costa','932111548'],['Francisco Alves','960003324'],['Inês Lourenço','919128025'],['João Cardoso','966766836'],['João Cardote','914919831'],['João Rodrigues','913933325'],['Jorge Sá','916947095'],['Nuno Silvério','912755733'],['Margarida Fernandes','966047257'],['Pedro Paiva','911125845'],['Ricardo','919827258'],['Ricardo Trindade','911821994'],['Ricardo Sousa','934330478'],['Rita Sena','913223169'],['Rita Martins','913607008'],['Sónia Trindade','962367926']
+];
+try{
+ if(localStorage.getItem('jr_v3_roster_imported')!=='yes'){
+  initialStudents.forEach(([name,phone])=>{if(!students.some(s=>(s.phone||'')===phone||String(s.name||'').toLowerCase()===name.toLowerCase()))students.push({id:crypto.randomUUID(),name,phone,email:''})});
+  localStorage.setItem('jr_v3_students',JSON.stringify(students));localStorage.setItem('jr_v3_roster_imported','yes');
+ }
+}catch(storageInitError){console.warn('Dados locais indisponíveis:',storageInitError)}
+function save(){localStorage.setItem('jr_v3_students',JSON.stringify(students));localStorage.setItem('jr_v3_sessions',JSON.stringify(sessions));render()}
+function showApp(){ $('login').style.display='none';$('app').style.display='block';$('error').style.display='none';$('status').textContent='Sessão iniciada';try{document.querySelectorAll('#app .section').forEach(x=>x.classList.toggle('active',x.id==='home'));document.querySelectorAll('#app [data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='home'));render()}catch(appError){console.error('Painel após login:',appError);let box=$('appStartupError');if(!box){box=document.createElement('div');box.id='appStartupError';box.className='panel error';box.style.display='block';$('app').prepend(box)}box.textContent='Entraste com sucesso, mas o painel teve um erro ao carregar: '+(appError.message||appError)+'. Atualiza a página ou termina sessão e volta a entrar.'}}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+$('studentCount').textContent=students.length;$('sessionCount').textContent=sessions.length;
+const opts='<option value="">Selecionar aluno</option>'+students.map(s=>'<option value="'+s.id+'">'+escapeHTML(s.name)+'</option>').join('');
+$('client1').innerHTML=opts;$('client2').innerHTML='<option value="">Sem segundo aluno</option>'+students.map(s=>'<option value="'+s.id+'">'+escapeHTML(s.name)+'</option>').join('');
+$('studentList').innerHTML=students.length?students.map(s=>'<div class="rowitem"><div><strong>'+escapeHTML(s.name)+'</strong><small>'+escapeHTML(s.phone||'Sem contacto')+' · '+escapeHTML(s.email||'')+'</small></div><button type="button" data-delete-student="'+s.id+'">Apagar</button></div>').join(''):'<div class="empty">Ainda não adicionaste alunos.</div>';
+const sorted=[...sessions].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+const groups=new Map();
+sorted.forEach(s=>{const key=s.two?[s.one,s.two].sort().join('|'):'student:'+s.one;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s)});
+$('sessionList').innerHTML=sorted.length?[...groups.values()].map(items=>{
+ const first=items[0],label=nameOf(first.one)+(first.two?' + '+nameOf(first.two):'');
+ const detail=items.map(s=>'<div class="rowitem"><div><strong>'+escapeHTML(s.date.split('-').reverse().join('/')+' · '+s.time)+'</strong><small>'+escapeHTML(s.duration)+'<br>'+escapeHTML(s.location)+'</small></div><div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end">'+(s.two?'<button type="button" data-send-duo="'+s.id+'">WhatsApp</button>':'')+'<button type="button" data-edit-session="'+s.id+'">Editar</button><button type="button" data-delete-session="'+s.id+'">Apagar</button></div></div>').join('');
+ return '<details class="student-sessions"><summary><strong>'+escapeHTML(label)+'</strong><span class="pill">'+items.length+' '+(items.length===1?'treino':'treinos')+'</span></summary><div class="session-details">'+detail+'</div></details>';
+}).join(''):'<div class="empty">Ainda não existem sessões.</div>';
+const upcoming=sorted.filter(s=>s.date>=new Date().toISOString().slice(0,10)).slice(0,4);
+$('nextSessions').innerHTML=upcoming.length?upcoming.map(s=>'<div class="rowitem"><div><strong>'+escapeHTML(nameOf(s.one)+(s.two?' + '+nameOf(s.two):''))+'</strong><small>'+escapeHTML(s.date)+' · '+escapeHTML(s.time)+'</small></div><span class="pill">'+escapeHTML(s.duration)+'</span></div>').join(''):'<div class="empty">Ainda não existem sessões marcadas.</div>';
+}
+function nameOf(id){return students.find(s=>s.id===id)?.name||'Aluno removido'}
+window.deleteStudent=id=>{if(confirm('Apagar este aluno?')){students=students.filter(s=>s.id!==id);sessions=sessions.filter(s=>s.one!==id&&s.two!==id);save()}}
+window.deleteSession=id=>{if(confirm('Apagar esta sessão?')){sessions=sessions.filter(s=>s.id!==id);save()}}
+$('studentList').addEventListener('click',e=>{const b=e.target.closest('[data-delete-student]');if(b)window.deleteStudent(b.dataset.deleteStudent)});
+$('sessionList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.deleteSession)window.deleteSession(b.dataset.deleteSession);if(b.dataset.sendDuo)window.sendDuo(b.dataset.sendDuo);if(b.dataset.editSession)editSession(b.dataset.editSession)});
+
+window.sendDuo=async id=>{const s=sessions.find(x=>x.id===id);if(!s||!s.two)return;const message=`Olá ${nameOf(s.one)} e ${nameOf(s.two)}! 👋
+
+Aqui fica o vosso horário de treino:
+📅 ${s.date} — ${s.time} (${s.duration})
+📍 ${s.location}
+
+Qualquer alteração, avisem-me por favor. Bons treinos! 💪
+J.R. Trainer`;try{await navigator.clipboard.writeText(message)}catch(e){prompt('Copia esta mensagem para enviar no grupo:',message)}if(s.groupLink){window.open(s.groupLink,'_blank');alert('Mensagem copiada. O grupo abriu; cola o texto no chat e envia.')}else{alert('Mensagem copiada. Ainda não foi guardado um link de grupo para esta sessão.');}}
+function weekBounds(dateStr){
+ const d=new Date(dateStr+'T12:00:00');const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);
+ const start=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ d.setDate(d.getDate()+6);const end=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+ return {start,end};
+}
+function weekLabel(start,end){return start.split('-').reverse().join('/')+' a '+end.split('-').reverse().join('/')}
+function sessionsForWeek(start,end){return [...sessions].filter(s=>s.date>=start&&s.date<=end).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
+function formatSession(s){return `📅 ${s.date.split('-').reverse().join('/')} — ${s.time} (${s.duration})
+📍 ${s.location}`}
+function studentMessage(student,items,start,end){
+ const weekdays=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+ const ordered=[...items].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ const schedule=ordered.map(s=>{const d=new Date(s.date+'T12:00:00');return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' – '+weekdays[d.getDay()]+' – '+s.time}).join('\\n');
+ return `Olá ${student.name}! 👋
+Segue a proposta de horários para os nossos treinos da próxima semana:
+
+${schedule}
+
+Obrigado e boa semana!💪
+j•r Trainer`;
+}
+function renderMarkings(){
+ const input=$('markWeek');if(!input.value){$('markingResults').innerHTML='<div class="empty">Escolhe uma data dessa semana para consultar as marcações.</div>';return}
+ const {start,end}=weekBounds(input.value),items=sessionsForWeek(start,end);
+ if(!items.length){$('markingResults').innerHTML='<div class="empty">Não existem sessões marcadas para a semana de '+weekLabel(start,end)+'.</div>';return}
+ let html='<h2>Propostas · '+weekLabel(start,end)+'</h2>';
+ students.forEach(st=>{
+  const own=items.filter(s=>s.one===st.id&&!s.two);
+  if(own.length)html+='<div class="rowitem"><div><strong>'+escapeHTML(st.name)+'</strong><small>'+own.length+' sessão(ões) · proposta semanal pronta para WhatsApp</small></div><button type="button" data-send-student="'+st.id+'">Enviar proposta</button></div>';
+ });
+ items.filter(s=>s.two).forEach(s=>{html+='<div class="rowitem"><div><strong>'+escapeHTML(nameOf(s.one)+' + '+nameOf(s.two))+'</strong><small>'+escapeHTML(s.date)+' · '+escapeHTML(s.time)+' · PT Duo</small></div><button type="button" data-send-duo="'+s.id+'">WhatsApp grupo</button></div>'});
+ $('markingResults').innerHTML=html;
+}
+window.sendWeeklyStudent=id=>{
+ const input=$('markWeek'),st=students.find(x=>x.id===id);if(!st)return;
+ if(!input.value){alert('Seleciona primeiro a semana e carrega em “Ver horários da semana”.');return}
+ const {start,end}=weekBounds(input.value);
+ const own=sessionsForWeek(start,end).filter(s=>s.one===id&&!s.two);
+ if(!own.length){alert('Não existem sessões individuais deste aluno na semana selecionada.');return}
+ const message=studentMessage(st,own,start,end);
+ if(!st.phone){alert('Este aluno não tem número de telefone guardado.');return}
+ let phone=String(st.phone).replace(/\D/g,'');
+ if(phone.startsWith('00'))phone=phone.slice(2);
+ if(phone.length===9&&phone.startsWith('9'))phone='351'+phone;
+ if(!phone.startsWith('351')&&phone.length<10){alert('O número de telefone parece incompleto. Confirma o contacto do aluno.');return}
+ const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+ const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener';document.body.appendChild(link);link.click();link.remove();
+};
+window.sendWeeklyDuo=async id=>{
+ const s=sessions.find(x=>x.id===id);if(!s||!s.two)return;
+ const input=$('markWeek');
+ const {start,end}=input.value?weekBounds(input.value):weekBounds(s.date);
+ const pair=[s.one,s.two].sort().join('|');
+ const duoItems=sessionsForWeek(start,end).filter(x=>x.two&&[x.one,x.two].sort().join('|')===pair);
+ const weekdays=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+ const schedule=duoItems.map(x=>{const d=new Date(x.date+'T12:00:00');return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+' – '+weekdays[d.getDay()]+' – '+x.time}).join('\\n');
+ const message=`Olá ${nameOf(s.one)} e ${nameOf(s.two)}! 👋
+
+Segue a proposta de horários para os nossos treinos da próxima semana:
+
+${schedule}
+
+Obrigado e boa semana! 💪
+
+j•r Trainer`;
+ try{await navigator.clipboard.writeText(message)}catch(e){prompt('Copia esta mensagem para enviar no grupo:',message)}
+ if(s.groupLink)window.open(s.groupLink,'_blank');
+ alert(s.groupLink?'Mensagem copiada. O grupo abriu; cola o texto no chat e confirma o envio.':'Mensagem copiada. Ainda não existe link de grupo WhatsApp guardado nesta sessão.');
+};
+$('loadMarkings').addEventListener('click',renderMarkings);
+$('markingResults').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.sendStudent)window.sendWeeklyStudent(b.dataset.sendStudent);
+ if(b.dataset.sendDuo)window.sendWeeklyDuo(b.dataset.sendDuo);
+});
+$('studentForm').addEventListener('submit',e=>{e.preventDefault();students.push({id:crypto.randomUUID(),name:$('studentName').value.trim(),phone:$('studentPhone').value.trim(),email:$('studentEmail').value.trim()});e.target.reset();save()});
+function editSession(id){const s=sessions.find(x=>x.id===id);if(!s)return;editingSessionId=id;$('batchCount').value='1';renderBatchFields();$('client1').value=s.one;$('client2').value=s.two||'';$('sessionDate').value=s.date;$('sessionTime').value=s.time;$('duration').value=s.duration;$('location').value=s.location;$('groupLink').value=s.groupLink||'';$('sessionSubmit').textContent='Guardar alterações';$('cancelEdit').style.display='block';$('sessionForm').scrollIntoView({behavior:'smooth',block:'start'});}
+function cancelEdit(){editingSessionId=null;$('sessionForm').reset();$('batchCount').value='1';renderBatchFields();$('sessionSubmit').textContent='＋ Marcar sessão';$('cancelEdit').style.display='none';}
+function renderBatchFields(){const n=Number($('batchCount').value||1);let html='';for(let i=2;i<=n;i++){html+='<div class="panel" style="padding:12px;margin:12px 0;background:#f8faf6"><strong style="display:block;color:var(--green);font-size:15px">Sessão '+i+'</strong><div class="formgrid"><div><label>Data</label><input type="date" id="batchDate'+i+'" required></div><div><label>Hora</label><input type="time" id="batchTime'+i+'" required></div></div><label>Local da sessão '+i+'</label><select id="batchLocation'+i+'">'+Array.from($('location').options).map(o=>'<option>'+escapeHTML(o.textContent)+'</option>').join('')+'</select></div>'}$('batchExtra').innerHTML=html;}
+$('batchCount').addEventListener('change',renderBatchFields);renderBatchFields();
+$('cancelEdit').addEventListener('click',cancelEdit);
+$('sessionForm').addEventListener('submit',e=>{e.preventDefault();if($('client1').value===$('client2').value&&$('client2').value){alert('Escolhe dois alunos diferentes para uma sessão Duo.');return}const count=editingSessionId?1:Number($('batchCount').value||1);const times=[{date:$('sessionDate').value,time:$('sessionTime').value}];for(let i=2;i<=count;i++)times.push({date:$('batchDate'+i).value,time:$('batchTime'+i).value,location:$('batchLocation'+i).value});times[0].location=$('location').value;if(times.some(x=>!x.date||!x.time)){alert('Preenche a data e a hora de todas as sessões.');return}const base={one:$('client1').value,two:$('client2').value||null,duration:$('duration').value,groupLink:$('groupLink').value.trim()};if(editingSessionId){const item={...base,...times[0],id:editingSessionId};sessions=sessions.map(s=>s.id===editingSessionId?item:s);cancelEdit()}else{times.forEach(t=>sessions.push({...base,...t,id:crypto.randomUUID()}));e.target.reset();$('batchCount').value='1';renderBatchFields()}save()});
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('error').style.display='none';$('submit').disabled=true;$('submit').textContent='A autenticar…';$('status').textContent='A contactar o servidor…';try{if(!client)throw new Error('A autenticação não foi inicializada. Atualiza a página e tenta novamente.');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(!data.session)throw new Error('O servidor não devolveu uma sessão.');showApp()}catch(err){$('error').textContent=err.message||'Falha de autenticação.';$('error').style.display='block';$('status').textContent='Login não concluído'}finally{$('submit').disabled=false;$('submit').textContent='Entrar'}});
+$('logout').addEventListener('click',async()=>{await client.auth.signOut();$('app').style.display='none';$('login').style.display='block'});
+if(client)client.auth.getSession().then(({data,error})=>{if(error)console.warn('Sessão Supabase:',error.message);if(data&&data.session)showApp()}).catch(err=>console.error('Erro ao verificar sessão:',err));
+window.addEventListener('error',e=>{const box=$('error');if(box){box.textContent='Erro interno da página: '+(e.message||'erro JavaScript');box.style.display='block'}});
+</script></body></html>
