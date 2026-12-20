@@ -345,8 +345,25 @@ $('sessionForm').addEventListener('submit',e=>{e.preventDefault();if($('client1'
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab!=='home')window.scrollTo({top:0,behavior:'smooth'});renderCustomIcons()}));
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('error').style.display='none';$('submit').disabled=true;$('submit').textContent='A autenticar…';$('status').textContent='A contactar o servidor…';try{if(!client)throw new Error('A autenticação não foi inicializada. Atualiza a página e tenta novamente.');localStorage.removeItem('jr_v5_manual_logout');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(!data.session)throw new Error('O servidor não devolveu uma sessão.');showApp()}catch(err){$('error').textContent=err.message||'Falha de autenticação.';$('error').style.display='block';$('status').textContent='Login não concluído'}finally{$('submit').disabled=false;$('submit').textContent='Entrar'}});
 
+function handleLogoutClick(e){
+ if(e){e.preventDefault();e.stopPropagation()}
+ const button=$('logout');
+ if(!button||button.dataset.logoutBusy==='1')return;
+ button.dataset.logoutBusy='1';button.disabled=true;button.textContent='A terminar…';
+ try{localStorage.setItem('jr_v5_manual_logout','1')}catch(storageError){console.warn('Não foi possível guardar estado de logout:',storageError)}
+ // Resposta visual imediata: não fica dependente da rede nem da resposta Supabase.
+ $('app').style.display='none';$('login').style.display='block';
+ if($('email'))$('email').value='';if($('password'))$('password').value='';
+ if($('error'))$('error').style.display='none';
+ if($('status'))$('status').textContent='Clique recebido · a terminar sessão…';
+ button.disabled=false;button.dataset.logoutBusy='0';button.textContent='Terminar sessão';
+ // Termina a sessão remota em segundo plano; nunca bloqueia a mudança para o login.
+ if(client&&client.auth){client.auth.signOut({scope:'global'}).then(({error})=>{if(error){console.warn('Supabase signOut:',error.message);if($('status'))$('status').textContent='Sessão local terminada; erro ao terminar sessão no servidor. Volta a entrar para renovar.'}else if($('status'))$('status').textContent='Sessão terminada com sucesso'}).catch(err=>{console.warn('Erro Supabase ao terminar sessão:',err);if($('status'))$('status').textContent='Sessão local terminada; não foi possível confirmar no servidor.'})}
+ else if($('status'))$('status').textContent='Sessão local terminada; serviço de autenticação indisponível.';
+}
 const logoutButton=$('logout');
-if(logoutButton){logoutButton.addEventListener('click',async()=>{logoutButton.disabled=true;logoutButton.textContent='A terminar sessão…';try{if(client&&client.auth){localStorage.setItem('jr_v5_manual_logout','1');const result=await client.auth.signOut({scope:'global'});if(result&&result.error)console.warn('Supabase signOut:',result.error.message)}}catch(signOutError){console.warn('Erro Supabase ao terminar sessão:',signOutError)}finally{$('app').style.display='none';$('login').style.display='block';if($('status'))$('status').textContent='Sessão terminada';if($('email'))$('email').value='';if($('password'))$('password').value='';if($('error'))$('error').style.display='none';logoutButton.disabled=false;logoutButton.textContent='Terminar sessão'}});}
+if(logoutButton)logoutButton.addEventListener('click',handleLogoutClick);
+document.addEventListener('click',e=>{const target=e.target&&e.target.closest?e.target.closest('#logout'):null;if(target&&target!==logoutButton)handleLogoutClick(e)} ,true);
 if(client)client.auth.getSession().then(({data,error})=>{if(error)console.warn('Sessão Supabase:',error.message);if(data&&data.session&&!localStorage.getItem('jr_v5_manual_logout'))showApp()}).catch(err=>console.error('Erro ao verificar sessão:',err));
 window.addEventListener('error',e=>{const box=$('error');if(box){box.textContent='Erro interno da página: '+(e.message||'erro JavaScript');box.style.display='block'}});
 </script></body></html>
