@@ -136,7 +136,7 @@ body{background:var(--cream);color:var(--ink)}header{background:#174634;color:#f
 <button class="quick-link" type="button" data-tab="agenda"><span class="qicon"><i data-icon="calendar-plus"></i></span>Marcar sessão</button>
 </div></div>
 <div class="panel"><div class="panel-heading"><h2>Próximas sessões</h2><button class="text-link" type="button" data-tab="agenda">Abrir agenda →</button></div><div id="nextSessions" class="empty">Ainda não existem sessões marcadas.</div></div>
-<div class="panel" id="v3MigrationPanel"><h2>Importar dados da V3</h2><p class="muted">Procura alunos e sessões guardados neste Safari/browser na versão V3. A importação junta os dados à V5 sem apagar o que já existe.</p><div id="v3MigrationStatus" class="note">A verificar dados locais da V3…</div><button type="button" class="primary" id="v3MigrationButton">Importar dados da V3 para V5</button></div><div class="panel"><p class="note">Os indicadores são calculados a partir dos alunos e sessões guardados na V4 neste dispositivo. A gestão de pagamentos e datas de nascimento ainda não existe na V4, por isso não apresento valores financeiros ou aniversários inventados.</p></div>
+
 </section><section class="section" id="students">
 <div class="panel"><h1>Alunos</h1><p class="muted">Cria e gere a tua lista de alunos.</p>
 <form id="studentForm"><label>Nome completo</label><input id="studentName" required placeholder="Nome do aluno"><label>Contacto telefónico</label><input id="studentPhone" type="tel" placeholder="9xx xxx xxx"><label>Email (opcional)</label><input id="studentEmail" type="email" placeholder="email@exemplo.pt"><button class="primary" type="submit">＋ Adicionar aluno</button></form></div>
@@ -163,7 +163,7 @@ body{background:var(--cream);color:var(--ink)}header{background:#174634;color:#f
 <button class="primary" id="loadMarkings" type="button">Ver horários da semana</button><div id="markingResults" class="empty">Escolhe a semana e carrega em “Ver horários da semana”.</div></div>
 <div class="panel"><p class="note">Cada aluno recebe apenas os seus próprios horários numa mensagem personalizada. Para PT Duo, a mensagem é conjunta e podes abrir o link do grupo WhatsApp guardado na sessão. A aplicação prepara o texto; tu confirmas e envias no WhatsApp.</p></div>
 </section>
-<div class="panel"><p class="note">Nota: esta primeira etapa guarda os dados neste navegador/dispositivo. Ainda não estão sincronizados com uma base de dados na nuvem. Evita usar esta versão para registos definitivos até ligarmos uma base de dados própria.</p><button class="logout" id="logout">Terminar sessão</button></div>
+<div class="panel"><button class="logout" id="logout">Terminar sessão</button></div>
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
