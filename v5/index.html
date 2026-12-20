@@ -117,6 +117,30 @@ header{background:linear-gradient(145deg,#123d32 0%,#174b3a 75%,#2b6049 100%);mi
 .quick-link{background:#fffefa;border:1px solid #e8e5d9;border-radius:19px;color:var(--green);box-shadow:0 4px 12px #123d3208;transition:transform .15s,box-shadow .15s}.quick-link .qicon{color:var(--green)}.quick-link:active{transform:scale(.97)}.info-card{padding:19px}.info-card h2,.panel-heading h2{color:var(--green)}.primary,button.primary{background:var(--orange);color:#26372d;border-radius:14px}input,select{border:1px solid #e2e4d9;background:#fffefa;border-radius:13px}
 #app>.nav{background:#fffefa;border:1px solid #e8e5d9;border-radius:24px 24px 0 0;box-shadow:0 -5px 20px #123d3210}#app>.nav button{color:#66776d;border-radius:15px}#app>.nav button.active{background:#e5eee5;color:var(--green)}#app>.nav button.active:after{background:var(--orange)}.rowitem{border-color:#ece9df}.time-block{background:#e3eee4;border-left-color:var(--green);color:var(--green)}
 @media(max-width:680px){main{width:calc(100% - 20px)}.panel{padding:16px;border-radius:21px}.stat{min-height:112px}.quick-link{border-radius:16px}}
+
+/* Fase 6 — acabamento premium: paleta 70/20/10, sem alterar funcionalidades */
+:root{--green:#123d32;--light:#b9d4bf;--cream:#f7f4eb;--orange:#e7a052;--ink:#20352c;--muted:#758078;--line:#e6e5d9}
+html{background:var(--cream)}body{background:var(--cream);color:var(--ink)}
+header{min-height:0;padding:24px 18px 30px;border-radius:0 0 26px 26px;box-shadow:0 6px 20px #123d3210}
+main{margin:18px auto 34px}
+.panel,.info-card,.metrics-panel{background:#fffefa;border-color:#ebe8dd;box-shadow:0 5px 20px #123d3208}
+.panel{border-radius:22px}
+button,.btn{font-weight:650;letter-spacing:.1px;border-radius:13px;transition:transform .12s,filter .12s,box-shadow .12s}
+button:active,.btn:active{transform:scale(.98)}
+button:not(.primary):not(.active){border:1px solid #e6e8df}
+.primary,button.primary{background:var(--orange);color:#26372d;border:0;box-shadow:0 3px 8px #e7a05220}
+input,select,textarea{background:#fffefa;border:1px solid #e3e5da;border-radius:13px;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#9bbba4;box-shadow:0 0 0 3px #b9d4bf35}
+.student-card,.profile-history,.rowitem{background:#fffefa;border-color:#e9e7dd;border-radius:16px}
+.student-avatar{background:#e5eee5;color:var(--green)}
+.profile-metric{background:#e8eee4;border:1px solid #dce5d8}
+.profile-metric:nth-child(2){background:#f8f1e5;border-color:#eee3d1}
+.profile-metric:nth-child(3){background:#f6e5d3;border-color:#edd7bd}
+.profile-metric:nth-child(4){background:#e8eee4;border-color:#dce5d8}
+.time-block{border-radius:12px}
+#app>.nav{background:#fffefa;border-color:#ebe8dd;backdrop-filter:blur(12px)}
+#app>.nav button.active{background:#e5eee5;color:var(--green)}
+@media(max-width:680px){header{padding:21px 16px 27px;border-radius:0 0 23px 23px}main{width:calc(100% - 20px);margin:14px auto 28px}.panel{padding:16px}.metrics-panel{padding:13px!important}}
 </style>
 </head>
 <body>
