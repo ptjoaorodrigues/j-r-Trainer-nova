@@ -75,6 +75,29 @@ body{background:var(--cream);color:var(--ink)}header{background:#174634;color:#f
 
 /* Phase 3.1: day/week/month agenda views, Monday through Sunday */
 .view-switch{display:flex;gap:4px;padding:4px;background:#eeefe8;border-radius:12px;margin:12px 0 15px}.view-switch button{flex:1;margin:0;padding:9px 5px;background:transparent;color:#5d6e61;border-radius:9px;font-size:13px;font-weight:550}.view-switch button.active{background:#174634;color:#f7f5ec;box-shadow:0 2px 6px #173e2c18}.week-calendar{grid-template-columns:repeat(7,minmax(0,1fr))}.month-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}.month-day{min-height:60px;border:1px solid #e8e7de;background:#faf9f4;border-radius:9px;padding:7px 4px;text-align:center;color:#435447;font-size:12px}.month-day.outside{opacity:.35}.month-day.today{border-color:#9bb99a;background:#edf3e8}.month-day.selected{background:#174634;color:#fff;border-color:#174634}.month-day .dots{display:flex;justify-content:center;gap:3px;margin-top:6px}.month-day .dots i{width:5px;height:5px;border-radius:50%;background:#c98243}.month-day.selected .dots i{background:#e5b582}.month-weekday{font-size:10px;text-align:center;color:#879187;padding:5px 0}.day-list{display:grid;gap:8px}.day-list .calendar-event{font-size:13px;padding:12px}.day-list .event-time{font-size:14px}.day-list .event-meta{font-size:11px}@media(max-width:680px){.week-calendar{grid-template-columns:repeat(7,minmax(92px,1fr));overflow-x:auto}.calendar-day{min-height:125px}.month-day{min-height:48px;font-size:11px;padding:6px 2px}.month-calendar{gap:3px}}
+
+/* Phase 3.2 — agenda semanal legível e navegação móvel fixa */
+.week-calendar{grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.calendar-day{padding:9px 6px;min-height:110px}
+.calendar-day-head b{font-size:11px}
+.calendar-event{padding:7px 5px;font-size:10px;overflow-wrap:anywhere}
+.calendar-event .event-time{font-size:11px}
+.calendar-event .event-meta{font-size:9px}
+@media(max-width:680px){
+ body{padding-bottom:86px}
+ #app>.nav{position:fixed;z-index:1000;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));margin:0;padding:8px 6px;gap:3px;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border:1px solid #e1e8df;border-radius:20px;box-shadow:0 8px 28px #153d3224}
+ #app>.nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 3px;border-radius:13px;background:transparent;color:#718078;font-size:10px;font-weight:600}
+ #app>.nav button i{display:flex;align-items:center;justify-content:center;width:22px;height:22px}
+ #app>.nav button.active{background:#e8f0e5;color:#153d32}
+ .week-calendar{display:flex;overflow-x:auto;gap:9px;padding:2px 1px 10px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+ .calendar-day{flex:0 0 145px;scroll-snap-align:start;min-height:145px;padding:12px 9px}
+ .calendar-day-head{flex-direction:row;align-items:center;justify-content:space-between}
+ .calendar-day-head b{font-size:12px}
+ .calendar-day-head span{font-size:18px}
+ .calendar-event{font-size:11px;padding:9px 7px}
+ .calendar-event .event-time{font-size:12px}
+ .calendar-event .event-meta{font-size:10px}
+}
 </style>
 </head>
 <body>
