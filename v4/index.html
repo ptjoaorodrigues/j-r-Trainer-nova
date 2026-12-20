@@ -24,6 +24,29 @@ button:disabled{opacity:.6}.error{display:none;margin-top:15px;padding:12px;bord
 .session-details{padding:0 10px 8px}
 .session-details .rowitem{margin:7px 0}
 .session-details .rowitem button{padding:8px;font-size:12px}
+
+/* V4 dashboard refresh */
+:root{--green:#123d2e;--light:#c8dfc0;--cream:#f7f2e7;--orange:#e87922;--ink:#17251e;--muted:#758177;--line:#e7e0d4}
+body{background:var(--cream);color:var(--ink)}
+header{position:relative;text-align:left;padding:22px 22px 30px;border-radius:0 0 30px 30px;background:linear-gradient(145deg,#103729,#17543d 70%,#2b684b);overflow:hidden}
+header:after{content:"";position:absolute;right:-60px;bottom:-75px;width:280px;height:150px;border-radius:50%;background:#ffffff0b;transform:rotate(-18deg)}
+.logo{font-size:28px;letter-spacing:-.8px}.logo span{color:var(--orange)}header p{font-size:12px;letter-spacing:.3px}
+main{width:min(980px,calc(100% - 24px));margin:16px auto 34px}
+.panel{background:#fffdf8;border:1px solid #eae3d7;border-radius:22px;padding:18px;box-shadow:0 5px 16px #153d320c;margin-bottom:14px}
+#home .welcome{background:transparent;border:0;box-shadow:none;padding:6px 3px 14px;margin-bottom:2px}
+.welcome h1{font-size:27px;letter-spacing:-.6px}.welcome .muted{margin:5px 0 0}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{position:relative;min-height:110px;border-radius:18px;padding:15px;background:#e4eedb;border:1px solid #d5e4ce}
+.stat:nth-child(2){background:#f8ead8;border-color:#f0dfc8}.stat:nth-child(3){background:#fbe5d2;border-color:#f2d5bb}.stat:nth-child(4){background:#e2edda;border-color:#d4e2ca}
+.stat strong{font-size:29px;letter-spacing:-.7px;color:#15251b}.stat span{font-size:12px;font-weight:650;color:#4e6254}
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.9fr);gap:14px;align-items:start}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}.panel-heading h2{margin:0;font-size:19px}.text-link{background:transparent;color:var(--orange);padding:5px 0;margin:0;font-size:13px}
+.rowitem{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 2px;margin:0;align-items:center}.rowitem small{font-size:12px;line-height:1.45}
+.quick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.quick-link{margin:0;min-height:90px;background:#fffdf8;border:1px solid #e9e1d5;color:var(--green);border-radius:17px;padding:14px 6px;box-shadow:0 4px 10px #153d3209;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;font-size:12px}.quick-link .qicon{font-size:25px;line-height:1;color:var(--green)}.quick-link:active{transform:scale(.98)}
+.info-card{border:1px solid #e9e1d5;background:#fffdf8;border-radius:20px;padding:16px;margin-bottom:12px}.info-card h2{margin:0 0 10px;font-size:17px}.info-card .big{font-size:25px;font-weight:800}.info-card p{font-size:13px;color:var(--muted);margin:7px 0 0}
+.nav{grid-template-columns:repeat(4,1fr);gap:7px}.nav button{border-radius:14px;padding:12px 4px;font-size:12px;background:#e5ecdf}.nav button.active{background:var(--green);color:white}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:620px){.dashboard-grid{grid-template-columns:1fr}.quick-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.quick-link{min-height:82px;padding:10px 3px;font-size:11px}.panel{padding:16px}.welcome h1{font-size:25px}}
 </style>
 </head>
 <body>
@@ -39,8 +62,11 @@ button:disabled{opacity:.6}.error{display:none;margin-top:15px;padding:12px;bord
 <section id="app">
 <div class="nav"><button class="active" data-tab="home">⌂ Início</button><button data-tab="students">♙ Alunos</button><button data-tab="agenda">▦ Agenda</button><button data-tab="markings">▣ Marcações</button></div>
 <section class="section active" id="home">
-<div class="panel"><h1>Olá, treinador!</h1><p class="muted">Resumo da tua gestão</p><div class="stats"><div class="stat"><strong id="studentCount">0</strong><span>Alunos ativos</span></div><div class="stat"><strong id="sessionCount">0</strong><span>Sessões marcadas</span></div></div></div>
-<div class="panel"><h2>Próximas sessões</h2><div id="nextSessions" class="empty">Ainda não existem sessões marcadas.</div></div>
+<div class="panel welcome"><h1>Bom dia, treinador! 👋</h1><p class="muted" id="todayLabel">Resumo da tua gestão</p></div>
+<div class="panel"><div class="stats"><div class="stat"><strong id="studentCount">0</strong><span>Alunos ativos</span></div><div class="stat"><strong id="todaySessionCount">0</strong><span>Treinos hoje</span></div><div class="stat"><strong id="sessionCount">0</strong><span>Sessões registadas</span></div><div class="stat"><strong>—</strong><span>Vencimento mensal*</span></div></div><p class="note" style="margin:10px 2px 0">* Indicador financeiro a ligar numa fase posterior.</p></div>
+<div class="dashboard-grid"><div class="panel"><div class="panel-heading"><h2>Agenda de Hoje</h2><button class="text-link" type="button" data-tab="agenda">Ver agenda →</button></div><div id="todaySessions" class="empty">Ainda não existem sessões para hoje.</div></div><div><div class="info-card"><h2>Vencimento Mensal</h2><div class="big">A configurar</div><p>Vamos ligar este cartão aos registos de pagamentos numa fase seguinte.</p></div><div class="info-card"><h2>🎂 Aniversários</h2><p>Quando adicionarmos datas de nascimento aos perfis, os próximos aniversários aparecem aqui.</p></div></div></div>
+<div class="panel"><div class="panel-heading"><h2>Acesso Rápido</h2></div><div class="quick-grid"><button class="quick-link" type="button" data-tab="students"><span class="qicon">♙</span>Alunos</button><button class="quick-link" type="button" data-tab="agenda"><span class="qicon">▦</span>Agenda</button><button class="quick-link" type="button" data-tab="markings"><span class="qicon">▣</span>Marcações</button><button class="quick-link" type="button" data-tab="agenda"><span class="qicon">🏋</span>Treinos</button></div></div>
+<div class="panel"><div class="panel-heading"><h2>Próximas sessões</h2></div><div id="nextSessions" class="empty">Ainda não existem sessões marcadas.</div></div>
 </section>
 <section class="section" id="students">
 <div class="panel"><h1>Alunos</h1><p class="muted">Cria e gere a tua lista de alunos.</p>
@@ -94,6 +120,9 @@ function showApp(){ $('login').style.display='none';$('app').style.display='bloc
 function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
 $('studentCount').textContent=students.length;$('sessionCount').textContent=sessions.length;
+const now=new Date(),today=now.toISOString().slice(0,10),todayLabel=now.toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'});if($('todayLabel'))$('todayLabel').textContent=todayLabel.charAt(0).toUpperCase()+todayLabel.slice(1);
+const todayItems=[...sessions].filter(s=>s.date===today).sort((a,b)=>a.time.localeCompare(b.time));if($('todaySessionCount'))$('todaySessionCount').textContent=todayItems.length;
+if($('todaySessions'))$('todaySessions').innerHTML=todayItems.length?todayItems.map(s=>'<div class="rowitem"><div><strong>'+escapeHTML(s.time)+' · '+escapeHTML(nameOf(s.one)+(s.two?' + '+nameOf(s.two):''))+'</strong><small>'+escapeHTML(s.duration)+' · '+escapeHTML(s.location)+'</small></div><span class="pill">'+(s.two?'PT Duo':'Individual')+'</span></div>').join(''):'<div class="empty">Não tens treinos marcados para hoje.</div>';
 const opts='<option value="">Selecionar aluno</option>'+students.map(s=>'<option value="'+s.id+'">'+escapeHTML(s.name)+'</option>').join('');
 $('client1').innerHTML=opts;$('client2').innerHTML='<option value="">Sem segundo aluno</option>'+students.map(s=>'<option value="'+s.id+'">'+escapeHTML(s.name)+'</option>').join('');
 $('studentList').innerHTML=students.length?students.map(s=>'<div class="rowitem"><div><strong>'+escapeHTML(s.name)+'</strong><small>'+escapeHTML(s.phone||'Sem contacto')+' · '+escapeHTML(s.email||'')+'</small></div><button type="button" data-delete-student="'+s.id+'">Apagar</button></div>').join(''):'<div class="empty">Ainda não adicionaste alunos.</div>';
@@ -205,7 +234,7 @@ function renderBatchFields(){const n=Number($('batchCount').value||1);let html='
 $('batchCount').addEventListener('change',renderBatchFields);renderBatchFields();
 $('cancelEdit').addEventListener('click',cancelEdit);
 $('sessionForm').addEventListener('submit',e=>{e.preventDefault();if($('client1').value===$('client2').value&&$('client2').value){alert('Escolhe dois alunos diferentes para uma sessão Duo.');return}const count=editingSessionId?1:Number($('batchCount').value||1);const times=[{date:$('sessionDate').value,time:$('sessionTime').value}];for(let i=2;i<=count;i++)times.push({date:$('batchDate'+i).value,time:$('batchTime'+i).value,location:$('batchLocation'+i).value});times[0].location=$('location').value;if(times.some(x=>!x.date||!x.time)){alert('Preenche a data e a hora de todas as sessões.');return}const base={one:$('client1').value,two:$('client2').value||null,duration:$('duration').value,groupLink:$('groupLink').value.trim()};if(editingSessionId){const item={...base,...times[0],id:editingSessionId};sessions=sessions.map(s=>s.id===editingSessionId?item:s);cancelEdit()}else{times.forEach(t=>sessions.push({...base,...t,id:crypto.randomUUID()}));e.target.reset();$('batchCount').value='1';renderBatchFields()}save()});
-document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))}));
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.section').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));if(b.dataset.tab!=='home')window.scrollTo({top:0,behavior:'smooth'})}));
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();$('error').style.display='none';$('submit').disabled=true;$('submit').textContent='A autenticar…';$('status').textContent='A contactar o servidor…';try{if(!client)throw new Error('A autenticação não foi inicializada. Atualiza a página e tenta novamente.');const {data,error}=await client.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;if(!data.session)throw new Error('O servidor não devolveu uma sessão.');showApp()}catch(err){$('error').textContent=err.message||'Falha de autenticação.';$('error').style.display='block';$('status').textContent='Login não concluído'}finally{$('submit').disabled=false;$('submit').textContent='Entrar'}});
 $('logout').addEventListener('click',async()=>{await client.auth.signOut();$('app').style.display='none';$('login').style.display='block'});
 if(client)client.auth.getSession().then(({data,error})=>{if(error)console.warn('Sessão Supabase:',error.message);if(data&&data.session)showApp()}).catch(err=>console.error('Erro ao verificar sessão:',err));
